@@ -46,7 +46,8 @@ for(const path of ['/','/projects'])for(const width of [320,375,639,640,768,1024
     if(width>=640){
       await shells.first().getByRole('button',{name:/Explore Live Preview/}).click();
       await shells.first().screenshot({path:info.outputPath(`shell-${width}-active.png`)});
-      const frame=page.frames().find(f=>f.parentFrame());
+      const iframe=await shells.first().locator('iframe').elementHandle();
+      const frame=await iframe!.contentFrame();
       await frame!.getByRole('button',{name:'Fixture control'}).hover();
       await page.mouse.wheel(0,300);
       await expect.poll(()=>frame!.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
