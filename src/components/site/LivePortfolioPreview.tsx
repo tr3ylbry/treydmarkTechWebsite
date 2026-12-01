@@ -76,7 +76,7 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
           </button>
         ) : null}
       </div>
-      <div className="browser-stage relative h-[400px] overflow-hidden border-t border-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02),inset_0_18px_30px_rgba(0,0,0,0.14)] lg:h-[500px]">
+      <div className="browser-stage relative h-[400px] overflow-hidden border-t border-white/[0.03] lg:h-[500px]">
         <iframe
           id={id}
           src={src}

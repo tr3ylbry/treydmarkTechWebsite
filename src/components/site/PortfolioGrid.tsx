@@ -25,9 +25,8 @@ export function PortfolioGrid({
           }`}
         >
           <div className="relative border-b border-white/10 bg-[#0B0B0C] p-5">
-            <div className="absolute inset-0 rounded-md bg-[radial-gradient(circle_at_22%_10%,rgba(230,184,162,0.18),transparent_30%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent_28%)]" />
             <div className="browser-preview-shell relative isolate overflow-hidden rounded-md border border-white/10">
-              <div className="browser-chrome relative overflow-hidden rounded-t-[inherit] border-b border-white/10 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.035),inset_0_-1px_0_rgba(0,0,0,0.35)] backdrop-blur-sm sm:px-4">
+              <div className="browser-chrome border-b border-white/10 px-3 py-2.5 sm:px-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div aria-hidden="true" className="hidden shrink-0 items-center gap-1.5 sm:flex">
                     <span className="size-1.5 rounded-full bg-[#5A302A] transition group-hover:bg-[#C96B5A]" />
@@ -38,7 +37,7 @@ export function PortfolioGrid({
                     href={project.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-full min-w-0 items-center gap-2 rounded-full border border-white/8 bg-[#0F1011] px-3 py-1.5 text-[10px] text-[#8E8E89] shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] transition hover:border-white/14 hover:text-[#CFCFC8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6B8A2]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113] sm:text-[11px]"
+                    className="inline-flex w-full min-w-0 items-center gap-2 rounded-full border border-white/8 bg-[#0F1011] px-3 py-1.5 text-[10px] text-[#8E8E89] transition hover:border-white/14 hover:text-[#CFCFC8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6B8A2]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113] sm:text-[11px]"
                   >
                     <svg
                       aria-hidden="true"
@@ -122,13 +121,12 @@ function MobilePortfolioFallback({
     <div className="browser-stage relative overflow-hidden sm:hidden">
       <div className="relative aspect-[9/12] overflow-hidden bg-[#050506]">
         <Image
-          src={getProjectMobilePreviewImage(project)}
+          src={project.mobilePreviewImage}
           alt={`${project.title} mobile website preview`}
           fill
           sizes="(max-width: 639px) 90vw, 0px"
           className="object-cover object-top"
         />
-        <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.035),inset_0_-28px_40px_rgba(0,0,0,0.18)]" />
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0F0F10] px-3 py-3">
         <p className="text-xs leading-5 text-[#8F8F89]">
@@ -153,10 +151,6 @@ function getProjectPreviewHref(project: {
   previewHref?: string;
 }) {
   return project.iframeUrl || project.previewHref || project.href;
-}
-
-function getProjectMobilePreviewImage(project: { mobilePreviewImage: string }) {
-  return project.mobilePreviewImage;
 }
 
 function getProjectHost(href: string) {

@@ -186,26 +186,16 @@ summary::-webkit-details-marker {
 }
 
 .browser-preview-shell {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
-    rgba(9, 9, 10, 0.86);
-  box-shadow:
-    0 22px 58px rgba(0, 0, 0, 0.34),
-    0 1px 0 rgba(255, 255, 255, 0.026),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(8px);
+  background: #0b0b0c;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
 }
 
 .browser-chrome {
-  background:
-    linear-gradient(180deg, rgba(32, 32, 35, 0.98), rgba(16, 16, 18, 0.96)),
-    radial-gradient(circle at 20% 0%, rgba(230, 184, 162, 0.06), transparent 34%);
+  background: #151516;
 }
 
 .browser-stage {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 16%),
-    #050506;
+  background: #050506;
 }
 
 .section-soft-transition {
