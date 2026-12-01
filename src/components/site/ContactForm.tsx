@@ -494,13 +494,17 @@ function CustomSelectField({
 
     updateListboxPosition();
     window.addEventListener("resize", updateListboxPosition);
+    window.addEventListener("scroll", updateListboxPosition, { capture: true, passive: true });
     window.visualViewport?.addEventListener("resize", updateListboxPosition);
+    window.visualViewport?.addEventListener("scroll", updateListboxPosition);
     window.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("blur", handleWindowBlur);
 
     return () => {
       window.removeEventListener("resize", updateListboxPosition);
+      window.removeEventListener("scroll", updateListboxPosition, true);
       window.visualViewport?.removeEventListener("resize", updateListboxPosition);
+      window.visualViewport?.removeEventListener("scroll", updateListboxPosition);
       window.removeEventListener("mousedown", handlePointerDown);
       window.removeEventListener("blur", handleWindowBlur);
     };
@@ -509,7 +513,16 @@ function CustomSelectField({
   useEffect(() => {
     if (!isOpen) return;
     const frame = window.requestAnimationFrame(() => {
-      listboxRef.current?.children[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+      const listbox = listboxRef.current;
+      const option = listbox?.children[highlightedIndex] as HTMLElement | undefined;
+      if (!listbox || !option) return;
+      // Scroll only the options, leaving page and trigger focus scrolling intact.
+      const top = option.offsetTop;
+      const bottom = top + option.offsetHeight;
+      if (top < listbox.scrollTop) listbox.scrollTop = top;
+      else if (bottom > listbox.scrollTop + listbox.clientHeight) {
+        listbox.scrollTop = bottom - listbox.clientHeight;
+      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [isOpen, highlightedIndex]);

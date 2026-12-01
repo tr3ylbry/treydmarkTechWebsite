@@ -80,12 +80,10 @@ for (const width of [320, 375, 768, 1440]) {
       const trigger = page.locator(`#${field}-trigger`);
       await trigger.click();
       const listbox = page.getByRole("listbox");
-      const bounds = await listbox.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-      expect(bounds!.y).toBeGreaterThanOrEqual(0);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(812);
+      await expect.poll(async () => {
+        const bounds = await listbox.boundingBox();
+        return Boolean(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y >= 0 && bounds.y + bounds.height <= 812);
+      }).toBe(true);
       const option = listbox.getByRole("option").first();
       const text = await option.innerText();
       if (field === "service" && width === 1440) await page.screenshot({ path: testInfo.outputPath("dropdown-desktop.png") });
@@ -97,6 +95,23 @@ for (const width of [320, 375, 768, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+test("open dropdown follows its trigger when the page scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const trigger = page.locator("#service-trigger");
+  await trigger.click();
+  await expect.poll(() => page.getByRole("listbox").evaluate((listbox) => {
+    const panel = listbox.getBoundingClientRect();
+    const button = document.querySelector("#service-trigger")!.getBoundingClientRect();
+    return Math.abs(panel.top - button.bottom - 8) < 1 || Math.abs(button.top - panel.bottom - 8) < 1;
+  })).toBe(true);
+  await page.evaluate(() => window.scrollBy({ top: 80, behavior: "instant" }));
+  await expect.poll(() => page.getByRole("listbox").evaluate((listbox) => {
+    const panel = listbox.getBoundingClientRect();
+    const button = document.querySelector("#service-trigger")!.getBoundingClientRect();
+    return panel.top >= 0 && panel.bottom <= innerHeight && (Math.abs(panel.top - button.bottom - 8) < 1 || Math.abs(button.top - panel.bottom - 8) < 1);
+  })).toBe(true);
+});
 
 test("emulated touch still chooses every required dropdown", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 812 }, hasTouch: true });
