@@ -14,13 +14,16 @@ export function Footer() {
             polished websites, digital tools, and long-term client partnerships.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#A1A1AA]">
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#A1A1AA]">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-[#F5F5F2]">
               {item.label}
             </Link>
           ))}
-        </div>
+          <Link href="/faq" className="hover:text-[#F5F5F2]">
+            FAQ
+          </Link>
+        </nav>
       </div>
     </footer>
   );
