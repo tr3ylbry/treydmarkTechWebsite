@@ -49,6 +49,37 @@ test("Escape already handled by an inquiry dropdown keeps its own focus", async 
 });
 
 for (const path of ["/", "/projects"]) {
+  test(`${path}: an active portfolio preview consumes Escape before navigation`, async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 812 });
+    await page.goto(path);
+    const toggle = page.getByRole("button", { name: /navigation menu/ });
+    await toggle.click();
+    const preview = page.locator("[data-live-preview]").first();
+    const activate = preview.getByRole("button", { name: /Explore Live Preview/ });
+    await activate.click();
+    await expect(preview).toHaveAttribute("data-active", "true");
+    await page.keyboard.press("Escape");
+    await expect(preview).toHaveAttribute("data-active", "false");
+    await expect(activate).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expectDismissed(page);
+  });
+
+  test(`${path}: Escape restores focus without scrolling the page`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(path);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    const toggle = page.getByRole("button", { name: /navigation menu/ });
+    await toggle.click();
+    await leaveFocusOnBody(page);
+    const scrollY = await page.evaluate(() => window.scrollY);
+    expect(scrollY).toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expectDismissed(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  });
+
   test(`${path}: pointer-opened BODY-focus menu dismisses on Escape`, async ({ page, browserName }, info) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);

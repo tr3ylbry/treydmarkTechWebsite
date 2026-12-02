@@ -22,8 +22,9 @@ export function Header() {
       mobileMenuToggle.current?.focus(focusOptions);
     };
 
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
+    // Let React and document-level overlays consume Escape before navigation.
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
   }, [isMobileMenuOpen]);
 
   return (
