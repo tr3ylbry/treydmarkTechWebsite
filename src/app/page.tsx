@@ -283,6 +283,25 @@ function PricingSection() {
             <PricingCard key={item.name} item={item} />
           ))}
         </MotionStagger>
+        <a
+          href="/documents/treydmark-tech-service-pricing-guide.pdf"
+          download
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#E6B8A2]/30 px-4 py-2.5 text-sm font-medium leading-5 text-[#E6B8A2] transition-colors hover:bg-[#E6B8A2]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4 shrink-0"
+          >
+            <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+          </svg>
+          <span>Download the service &amp; pricing guide (PDF)</span>
+        </a>
       </div>
     </Section>
   );
