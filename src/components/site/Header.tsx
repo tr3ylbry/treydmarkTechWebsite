@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { navItems } from "@/lib/site-content";
@@ -8,6 +8,24 @@ import { navItems } from "@/lib/site-content";
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobileMenuToggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    // Pointer/touch opening in WebKit can leave focus outside the disclosure.
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setIsMobileMenuOpen(false);
+      // WebKit may otherwise suppress the ring when focus was on BODY.
+      const focusOptions = { preventScroll: true, focusVisible: true };
+      mobileMenuToggle.current?.focus(focusOptions);
+    };
+
+    // Let React and document-level overlays consume Escape before navigation.
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isMobileMenuOpen]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0B0B0C]/88 shadow-[0_1px_0_rgba(255,255,255,0.025),0_14px_42px_rgba(0,0,0,0.24)] backdrop-blur-xl">
@@ -48,16 +66,7 @@ export function Header() {
           Start a Project
         </Link>
 
-        <div
-          className="relative lg:hidden"
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && isMobileMenuOpen) {
-              event.preventDefault();
-              setIsMobileMenuOpen(false);
-              mobileMenuToggle.current?.focus({ preventScroll: true });
-            }
-          }}
-        >
+        <div className="relative lg:hidden">
           <button
             ref={mobileMenuToggle}
             type="button"

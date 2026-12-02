@@ -4,10 +4,10 @@ const baseURL = process.env.NAVIGATION_BASE_URL || "http://127.0.0.1:3150";
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: "navigation-reflow.spec.ts",
+  testMatch: /navigation-(?:reflow|escape)\.spec\.ts$/,
   reporter: "list",
   workers: 1,
-  use: { baseURL, contextOptions: { reducedMotion: "reduce" }, screenshot: "only-on-failure" },
+  use: { baseURL, contextOptions: { reducedMotion: "reduce" }, serviceWorkers: "block", screenshot: "only-on-failure" },
   webServer: process.env.NAVIGATION_BASE_URL
     ? undefined
     : {
@@ -15,5 +15,9 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: false,
       },
-  projects: [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+  ],
 });
