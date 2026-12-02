@@ -286,7 +286,7 @@ function PricingSection() {
         <a
           href="/documents/treydmark-tech-service-pricing-guide.pdf"
           download
-          className="mt-6 inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-full border border-[#E6B8A2]/30 px-3.5 py-2 text-sm font-medium leading-5 text-[#E6B8A2] transition-colors hover:bg-[#E6B8A2]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]"
+          className="mx-auto mt-6 flex min-h-11 w-fit max-w-full items-center gap-2 rounded-full border border-[#E6B8A2]/30 px-3.5 py-2 text-sm font-medium leading-5 text-[#E6B8A2] transition-colors hover:bg-[#E6B8A2]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]"
         >
           <svg
             aria-hidden="true"
