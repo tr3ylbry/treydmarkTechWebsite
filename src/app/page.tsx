@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PortfolioGrid } from "@/components/site/PortfolioGrid";
 import {
+  complimentaryCareTerms,
   growthPlans,
   mainBuildTiers,
   modernizationServices,
@@ -276,7 +277,7 @@ function PricingSection() {
         <PricingSubsectionIntro
           eyebrow="Ongoing Support"
           title="Care after launch, from maintenance to active development."
-          copy="Choose steady site care, ongoing optimization, or a closer development partnership."
+          copy={complimentaryCareTerms}
         />
         <MotionStagger className="mt-8 grid gap-5 lg:grid-cols-3">
           {growthPlans.map((item) => (

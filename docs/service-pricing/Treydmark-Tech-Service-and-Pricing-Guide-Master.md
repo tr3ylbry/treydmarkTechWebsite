@@ -30,7 +30,7 @@ Email support. First response within 3 business days.
 
 ### Growth Care | From $299/month
 
-For a site you want to improve over time. Work can include incremental layout and content improvements, analytics review, ongoing on-page SEO and limited feature enhancements, such as a small change to an existing inquiry flow.
+For a site you want to improve over time. Includes ongoing SEO and analytics review, with incremental layout and content improvements and limited feature enhancements, such as adjusting an existing inquiry flow.
 
 Email, direct phone contact and scheduled consultations as needed. First response within 2 business days.
 
@@ -40,7 +40,7 @@ For websites with an ongoing development backlog. We collaborate on priorities, 
 
 Priority email, direct phone contact, scheduled calls and ongoing strategic collaboration. First response within 1 business day.
 
-Standard hosting and standard website inquiry email delivery are included in managed care. We agree on priorities and timing with you. Requests are scheduled according to scope and complexity. A first response means acknowledgement and triage. We confirm resolution timing once we understand the issue.
+Managed care includes standard hosting, website inquiry email delivery, routine security and dependency updates, and troubleshooting. If your site uses a database, we define backup and recovery separately. We schedule requests by scope and complexity. A first response means acknowledgement and triage.
 
 <!-- page -->
 
@@ -67,7 +67,9 @@ We test the site, confirm its inquiry path and configure the website’s domain 
 | Under $5,000 | 50% | None | 50% |
 | $5,000 and above | 50% | 30% | 20% |
 
-Care is separate from the project fee. Managed care starts with a three-month commitment. Choose monthly billing or pay the initial term upfront. Plans renew monthly after that term. Your care agreement confirms the billing start date.
+Care is separate from the project fee. Your first month of website care is complimentary. After that, your selected care plan begins with a three-month paid commitment, with the option to pay monthly or upfront. Your plan then continues month-to-month.
+
+The complimentary month covers your full selected plan. We’ll confirm the dates with you before you commit.
 
 <!-- page -->
 
@@ -79,7 +81,7 @@ Website builders provide hosting and tools for businesses that want to manage th
 
 ### Is SEO included?
 
-Website builds include initial search foundations, such as page titles, metadata and indexability setup as applicable. Growth Care and Development Partnership can include ongoing SEO improvements within the agreed scope. Search rankings are not guaranteed.
+All website builds include foundational SEO. Growth Care and Development Partnership include ongoing SEO improvements tailored to your website's needs and business goals. Search engine rankings are not guaranteed.
 
 ### Who owns the domain? Are there other costs?
 
@@ -87,7 +89,7 @@ You buy and renew your domain in your own registrar account. We configure the we
 
 ### What happens if I cancel care?
 
-Give 30 days’ written notice. You can give notice during the initial commitment, but care ends no earlier than the end of that term. We can provide your website source code. Migration or deployment assistance is quoted separately. Our hosting and support continue through the agreed end date. After that, you arrange and pay for hosting and take over ongoing site management, directly or through another provider. Plan the transition before care ends to avoid an interruption.
+Give 30 days’ written notice. You can give notice during the initial three-month paid commitment, but care ends no earlier than the end of that term. We can provide your website source code. Migration or deployment assistance is quoted separately. Our hosting and support continue through the agreed end date. After that, you arrange and pay for hosting and take over ongoing site management, directly or through another provider. Plan the transition before care ends to avoid an interruption.
 
 ## Tell us what you’re building.
 

@@ -1,3 +1,5 @@
+import { complimentaryCareTerms } from "./site-content";
+
 type FaqLink = {
   label: string;
   href: `/${string}`;
@@ -69,7 +71,7 @@ export const faqCategories: readonly FaqCategory[] = [
         id: "search-foundations",
         question: "Is SEO included?",
         paragraphs: [
-          "Website builds include search foundations such as page titles, descriptions, and settings that help search engines find the right pages. Growth Care and Development Partnership can include ongoing SEO work within the scope we agree on. Search rankings aren’t guaranteed.",
+          "All website builds include foundational SEO. Growth Care and Development Partnership include ongoing SEO improvements tailored to your website's needs and business goals. Search engine rankings are not guaranteed.",
         ],
       },
       {
@@ -120,7 +122,7 @@ export const faqCategories: readonly FaqCategory[] = [
         id: "managed-care-value",
         question: "What does a care plan cover, and when do I need one?",
         paragraphs: [
-          "Care gives you someone to handle routine site maintenance and make the updates covered by your plan. Managed care includes standard hosting and standard inquiry email delivery, so your website can send form submissions to your inbox.",
+          "Managed care includes standard hosting, website inquiry email delivery, routine security and dependency updates, troubleshooting, and the updates covered by your plan. If your site uses a database, we define backup and recovery separately.",
           "New sites that Treydmark hosts and manages need a paid care plan so there’s someone responsible for keeping the site running. If you’d rather manage hosting yourself or work with another provider, we can plan a handoff.",
         ],
       },
@@ -138,10 +140,10 @@ export const faqCategories: readonly FaqCategory[] = [
       },
       {
         id: "care-billing",
-        question: "When does care billing begin?",
+        question: "How does the complimentary month work?",
         paragraphs: [
-          "Care starts at launch. For a mid-month launch, the rest of that month is included at no charge, and paid billing starts on the first of the following month. Your care agreement confirms the first payment date.",
-          "The initial commitment is three paid months. You can pay monthly on the first or pay for all three months upfront. After the initial term, care renews monthly and billing continues on the first.",
+          complimentaryCareTerms,
+          "The complimentary month covers your full selected plan. We’ll confirm the dates with you before you commit.",
         ],
       },
       {
@@ -183,7 +185,7 @@ export const faqCategories: readonly FaqCategory[] = [
         id: "cancel-care",
         question: "What happens if I cancel my care plan?",
         paragraphs: [
-          "Give 30 days’ written notice. You can give notice during the initial three-month commitment, but the plan won’t end before that term is complete. We continue hosting and applicable support through the agreed end date.",
+          "Give 30 days’ written notice. You can give notice during the initial three-month paid commitment, but the plan won’t end before that term is complete. We continue hosting and applicable support through the agreed end date.",
           "We can provide the source code for your next provider. Once care ends, you’re responsible for arranging and paying for hosting and managing the site yourself or through another provider. We can quote migration or deployment help separately. It’s best to plan the move before your care ends.",
         ],
       },

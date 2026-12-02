@@ -271,35 +271,37 @@ export const modernizationServices = [
   },
 ];
 
+export const complimentaryCareTerms =
+  "Your first month of website care is complimentary. After that, your selected care plan begins with a three-month paid commitment, with the option to pay monthly or upfront. Your plan then continues month-to-month.";
+
 export const growthPlans = [
   {
-    name: "Essential Care Plan",
+    name: "Essential Care",
     startingAt: "Starting at $99/mo",
     bestFor:
-      "Businesses that want the site monitored, maintained, and backed up.",
+      "Businesses that want someone to keep their site running and handle small changes.",
     positioning:
-      "Reliable care for hosting, security, and small post-launch updates.",
+      "Managed hosting and routine technical care after launch.",
     features: [
       "Managed Hosting",
-      "Uptime Monitoring",
-      "Site Backups",
-      "Security Updates",
+      "Routine Security & Dependency Updates",
+      "Technical Upkeep & Troubleshooting",
       "Small Content Edits",
-      "Ongoing Support",
+      "Email Support",
     ],
   },
   {
-    name: "Growth Plan",
+    name: "Growth Care",
     startingAt: "Starting at $299/mo",
     bestFor:
       "Businesses investing in regular SEO, content, analytics, and performance improvements.",
     positioning:
       "Ongoing optimization guided by site data and changing priorities.",
     features: [
-      "Everything In Essential Care",
-      "Analytics Reporting",
-      "SEO Improvements",
-      "Monthly Optimization",
+      "Everything in Essential Care",
+      "Analytics Review",
+      "Ongoing SEO Improvements",
+      "Incremental Site & Feature Improvements",
       "Content & Image Updates",
       "Active Support & Consultation",
     ],
@@ -312,7 +314,7 @@ export const growthPlans = [
     positioning:
       "A closer working relationship for ongoing product and website work.",
     features: [
-      "Everything In Growth",
+      "Everything in Growth Care",
       "Ongoing Development",
       "Feature Additions",
       "Conversion Optimization",
