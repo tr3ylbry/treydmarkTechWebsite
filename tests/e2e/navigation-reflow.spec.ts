@@ -4,6 +4,7 @@ test.beforeEach(async ({ page }) => {
   // Navigation-only checks: do not load or interact with client-site embeds.
   await page.route("**/*", (route) => {
     const request = route.request();
+    if (!["GET", "HEAD"].includes(request.method())) return route.abort();
     if (request.isNavigationRequest() && request.frame().parentFrame()) {
       return route.fulfill({ contentType: "text/html", body: "<p>Preview fixture</p>" });
     }
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const path of ["/", "/projects"]) {
-  test(`${path}: short menu supports scrolling, keyboard activation and Escape`, async ({ page }, testInfo) => {
+  test(`${path}: short menu supports scrolling, keyboard activation and Escape`, async ({ page, browserName }, testInfo) => {
     await page.setViewportSize({ width: 340, height: 234 });
     await page.goto(path);
     const toggle = page.getByRole("button", { name: /navigation menu/ });
@@ -26,11 +27,12 @@ for (const path of ["/", "/projects"]) {
     expect(await menu.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 
     // Tab through the real links; browser focus must scroll each into view.
+    const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
     for (const link of await menu.getByRole("link").all()) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
       // Firefox includes a scrollable region itself in sequential focus order.
       if (await menu.evaluate((element) => element === document.activeElement)) {
-        await page.keyboard.press("Tab");
+        await page.keyboard.press(tab);
       }
       await expect(link).toBeFocused();
       await expect.poll(() => link.evaluate((element) => {
