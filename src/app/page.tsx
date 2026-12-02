@@ -305,6 +305,14 @@ function PricingSection() {
             &amp; Pricing Guide (PDF)
           </span>
         </a>
+        <div className="mt-1 text-center">
+          <Link
+            href="/faq"
+            className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-[#C9C9C3] underline decoration-white/30 underline-offset-4 hover:text-[#E6B8A2] hover:decoration-[#E6B8A2]"
+          >
+            Read the FAQ
+          </Link>
+        </div>
       </div>
     </Section>
   );
