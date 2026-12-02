@@ -301,8 +301,8 @@ function PricingSection() {
             <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
           </svg>
           <span className="text-balance text-center">
-            Download the service<br className="hidden @max-[22rem]:block" />{" "}
-            &amp; pricing guide (PDF)
+            Download the Service<br className="hidden @max-[22rem]:block" />{" "}
+            &amp; Pricing Guide (PDF)
           </span>
         </a>
       </div>
