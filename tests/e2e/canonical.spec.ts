@@ -29,7 +29,12 @@ test("sitemap agrees with page canonicals and missing routes do not inherit one"
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const locations = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-  expect(locations).toEqual([origin, `${origin}/projects`, `${origin}/faq`]);
+  expect(locations).toEqual([
+    origin, `${origin}/projects`, `${origin}/faq`,
+    `${origin}/projects/luxe-realty-photography`,
+    `${origin}/projects/jorge-pensky-tennis-academy`,
+    `${origin}/projects/the-brassanovas`,
+  ]);
   const missing = await request.get("/canonical-regression-missing");
   expect(missing.status()).toBe(404);
   expect(await missing.text()).not.toMatch(/<link\b[^>]*rel="canonical"/);

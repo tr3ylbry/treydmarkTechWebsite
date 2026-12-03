@@ -40,7 +40,13 @@ for(const path of ['/','/projects'])for(const width of [320,375,639,640,768,1024
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     const articles=page.locator('main article').filter({has:page.locator('.browser-preview-shell')});
-    if(path==='/projects'&&width>=1024){const a=(await articles.nth(1).boundingBox())!,b=(await articles.nth(2).boundingBox())!;expect(Math.abs(a.y-b.y)).toBeLessThan(2);expect(a.x+a.width).toBeLessThanOrEqual(b.x);}
+    if(path==='/projects'&&width>=1024){
+      for(const first of [0,2,4]){
+        const a=(await articles.nth(first).boundingBox())!,b=(await articles.nth(first+1).boundingBox())!;
+        expect(Math.abs(a.y-b.y)).toBeLessThan(2);
+        expect(a.x+a.width).toBeLessThanOrEqual(b.x);
+      }
+    }
     await shells.first().evaluate(shell=>window.scrollTo({top:shell.getBoundingClientRect().top+scrollY-100,behavior:'instant'}));
     await shells.first().screenshot({path:info.outputPath(`shell-${width}-paused.png`)});
     if(width>=640){
