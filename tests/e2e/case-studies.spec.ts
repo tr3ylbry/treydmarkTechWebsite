@@ -17,6 +17,7 @@ test("home preserves two previews and Projects lists the three studies in the ap
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const work = page.locator("#work");
+  await expect(work).toContainText("Explore selected projects and the design, development, and business solutions behind them.");
   await expect(work.locator("[data-live-preview]")).toHaveCount(2);
   await expect(work.getByRole("link", { name: /View Case Study:/ })).toHaveCount(2);
   await expect(work.getByRole("link", { name: /View Case Study: Luxe/ })).toHaveAttribute("href", "/projects/luxe-realty-photography");
@@ -76,7 +77,7 @@ for (const [slug, client, headline, liveUrl] of studies) {
         Math.abs(image.width / image.height - Number(image.getAttribute("width")) / Number(image.getAttribute("height"))),
       )).toBeLessThan(0.035);
     }
-    await expect(article.getByRole("img")).toHaveCount(2);
+    await expect(article.getByRole("img")).toHaveCount(slug === "jorge-pensky-tennis-academy" ? 4 : 2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All projects" });
@@ -85,6 +86,29 @@ for (const [slug, client, headline, liveUrl] of studies) {
     await expect(page).toHaveURL(/\/projects$/);
   });
 }
+
+test("Jorge’s desktop design leads and the inquiry comparison stacks on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/projects/jorge-pensky-tennis-academy");
+  const images = page.getByRole("article").getByRole("img");
+  await expect(images.first()).toHaveAttribute("alt", /desktop homepage.*Coach Jorge/);
+  const english = page.getByRole("img", { name: /^English inquiry field/ });
+  const spanish = page.getByRole("img", { name: /^Spanish inquiry field/ });
+  const checkLayout = async () => {
+    const en = await english.boundingBox();
+    const es = await spanish.boundingBox();
+    if (!en || !es) throw new Error("Missing inquiry comparison images");
+    return { en, es };
+  };
+  const narrow = await checkLayout();
+  expect(narrow.en.width).toBeGreaterThanOrEqual(260);
+  expect(narrow.es.y).toBeGreaterThan(narrow.en.y + narrow.en.height);
+
+  await page.setViewportSize({ width: 1024, height: 860 });
+  const wide = await checkLayout();
+  expect(wide.en.y).toBeCloseTo(wide.es.y);
+  expect(wide.es.x).toBeGreaterThan(wide.en.x + wide.en.width);
+});
 
 test("keyboard opens a case study and its inquiry CTA reaches the main contact section", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

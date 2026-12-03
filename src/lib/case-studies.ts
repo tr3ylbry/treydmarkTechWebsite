@@ -1,10 +1,13 @@
 import { portfolioProjects, type PortfolioProject } from "./site-content";
 
-export type CaseStudyImage = {
+type CaseStudyMedia = {
   src: `/portfolio/case-studies/${string}.webp`;
   width: number;
   height: number;
   alt: string;
+};
+
+export type CaseStudyImage = CaseStudyMedia & {
   caption: string;
 };
 
@@ -17,6 +20,10 @@ type CaseStudyContent = {
   services: readonly string[];
   hero: CaseStudyImage;
   details: readonly CaseStudyImage[];
+  comparison?: {
+    images: readonly [CaseStudyMedia, CaseStudyMedia];
+    caption: string;
+  };
   liveDetail: { href: string; label: string };
 };
 
@@ -70,9 +77,22 @@ const studies = {
     result: "A visitor can explore a program in English, open an adult-clinic inquiry, and continue in Spanish with Clínica already selected. Both audiences can follow the same path from comparing programs to asking the academy a specific question.",
     services: ["Bilingual website design", "Localized navigation and content", "Responsive layouts", "Program-specific inquiry paths"],
     hero: {
-      src: "/portfolio/case-studies/academy-languages.webp", width: 1200, height: 580,
-      alt: "English and Spanish versions of the academy inquiry form show Clinic and Clínica selected.",
-      caption: "The English and Spanish inquiry forms show the same clinic topic selected.",
+      src: "/portfolio/case-studies/academy-home.webp", width: 1425, height: 682,
+      alt: "The academy’s desktop homepage pairs Coach Jorge’s portrait with a bold introduction and English and Spanish navigation.",
+      caption: "The academy’s homepage introduces Coach Jorge and keeps programs, language switching, and clinic inquiries in the main navigation.",
+    },
+    comparison: {
+      images: [
+        {
+          src: "/portfolio/case-studies/academy-clinic-en.webp", width: 558, height: 210,
+          alt: "English inquiry field: Clinic is selected under Interested in.",
+        },
+        {
+          src: "/portfolio/case-studies/academy-clinic-es.webp", width: 558, height: 210,
+          alt: "Spanish inquiry field: Clínica is selected under Me interesa.",
+        },
+      ],
+      caption: "The English and Spanish inquiry forms keep the same clinic topic selected when visitors switch languages.",
     },
     details: [
       {

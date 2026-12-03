@@ -203,7 +203,7 @@ function PortfolioPreview() {
       className="section-soft-transition section-vertical-texture py-20 lg:py-32"
       eyebrow="Selected Work"
       title="Thoughtfully designed websites for brands, creatives, and growing businesses."
-      copy="A closer look at two projects. Explore all projects for more work, including a bilingual tennis academy website."
+      copy="Explore selected projects and the design, development, and business solutions behind them."
     >
       <PortfolioGrid projects={portfolioProjects.filter((project) => project.featured)} />
       <div className="mt-10 text-center">

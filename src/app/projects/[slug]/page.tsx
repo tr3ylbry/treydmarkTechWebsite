@@ -104,6 +104,25 @@ export default async function CaseStudyPage({ params }: Props) {
                   </div>
                 ))}
               </div>
+              {content.comparison && (
+                <figure className="mt-2 md:col-span-2 md:mt-0">
+                  <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                    {content.comparison.images.map((image) => (
+                      <Image
+                        key={image.src}
+                        src={image.src}
+                        width={image.width}
+                        height={image.height}
+                        alt={image.alt}
+                        sizes="(min-width: 1104px) 504px, (min-width: 640px) calc(50vw - 48px), calc(100vw - 40px)"
+                        loading="lazy"
+                        className="block h-auto w-full rounded-lg border border-white/15 bg-[#101011]"
+                      />
+                    ))}
+                  </div>
+                  <figcaption className="mt-3 text-sm leading-6 text-[#BDBDB7]">{content.comparison.caption}</figcaption>
+                </figure>
+              )}
             </section>
 
             <section aria-labelledby="case-result" className="border-t border-white/12 py-8 sm:py-10">
