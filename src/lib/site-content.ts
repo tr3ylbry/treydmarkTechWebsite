@@ -79,10 +79,11 @@ export const servicePreviews = [
 
 export const portfolioProjects = [
   {
+    slug: "luxe-realty-photography",
     title: "Luxe Realty Photography",
     type: "Real Estate Media Website • Major Redesign",
     summary:
-      "A multi-market website redesign that organizes premium photography, video, drone, and listing presentation services into a polished experience built for stronger brand perception and easier client conversion.",
+      "A custom redesign for Luxe’s Southern Arizona and Phoenix markets, with region-specific featured work and booking paths. Luxe can publish new listings without a website deployment.",
     tags: ["Major Redesign", "Multi-Market UX", "Booking Flow"],
     tone: "Luxury • Media • Conversion",
     href: "https://luxerealtyphotography.com/",
@@ -93,6 +94,7 @@ export const portfolioProjects = [
     featured: true,
   },
   {
+    slug: "sell-with-casey-james",
     title: "Sell With Casey James",
     type: "Real Estate Website • Starter Site",
     summary:
@@ -106,11 +108,12 @@ export const portfolioProjects = [
     featured: false,
   },
   {
+    slug: "jorge-pensky-tennis-academy",
     title: "Jorge Pensky Tennis Academy",
     type: "Academy Website • Growth Website",
     summary:
-      "A friendly tennis academy website built to present coaching programs, instructor credibility, training opportunities, and a direct inquiry path for students and parents.",
-    tags: ["Sports Academy", "Program UX", "Inquiry Flow"],
+      "A bilingual website that lets players and parents explore coaching programs, switch between English and Spanish on the page they’re using, and keep their selected program when switching languages on the inquiry form.",
+    tags: ["Bilingual Website", "Program Discovery", "Inquiry Flow"],
     tone: "Coaching • Programs • Enrollment",
     href: "https://jorgepenskytennisacademy.com/",
     liveUrl: "https://jorgepenskytennisacademy.com/",
@@ -119,11 +122,12 @@ export const portfolioProjects = [
     featured: false,
   },
   {
+    slug: "the-brassanovas",
     title: "The Brassanovas",
     type: "Live Music Website • Band Platform",
     summary:
-      "A bold, performance-led site that brings the band's sound, upcoming shows, repertoire, and booking inquiry path together in one place.",
-    tags: ["Live Events", "Shows & Repertoire", "Booking Flow"],
+      "A site with a custom animated opening and a show calendar connected to Facebook Page Events, alongside the band’s repertoire and a direct path for booking inquiries.",
+    tags: ["Motion Design", "Event Integration", "Booking Inquiries"],
     tone: "Music • Energy • Events",
     href: "https://thebrassanovas.com/",
     liveUrl: "https://thebrassanovas.com/",
@@ -132,6 +136,7 @@ export const portfolioProjects = [
     featured: true,
   },
   {
+    slug: "heart-of-the-matter",
     title: "Heart of the Matter School of Music",
     type: "Music Education Website • Booking Experience",
     summary:
@@ -145,6 +150,7 @@ export const portfolioProjects = [
     featured: false,
   },
   {
+    slug: "hondos-handyman",
     title: "Hondo’s Handyman",
     type: "Home Services Website • Local Business",
     summary:
@@ -157,7 +163,7 @@ export const portfolioProjects = [
     mobilePreviewImage: "/portfolio/hondos-handyman-mobile-preview.jpg",
     featured: false,
   },
-];
+] as const;
 
 export type PortfolioProject = (typeof portfolioProjects)[number];
 

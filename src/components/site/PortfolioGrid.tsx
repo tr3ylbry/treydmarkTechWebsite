@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { getCaseStudyHref } from "@/lib/case-studies";
 import { LivePortfolioPreview } from "@/components/site/LivePortfolioPreview";
 import { MotionAnchor, MotionCard, MotionStagger } from "@/components/site/Motion";
 import type { PortfolioProject } from "@/lib/site-content";
@@ -6,9 +8,11 @@ import type { PortfolioProject } from "@/lib/site-content";
 export function PortfolioGrid({
   projects,
   headingLevel = "h3",
+  wideFeatured = true,
 }: {
   projects: readonly PortfolioProject[];
   headingLevel?: "h2" | "h3";
+  wideFeatured?: boolean;
 }) {
   const Heading = headingLevel;
 
@@ -19,9 +23,9 @@ export function PortfolioGrid({
     >
       {projects.map((project) => (
         <MotionCard
-          key={project.title}
+          key={project.slug}
           className={`interactive-card group overflow-hidden rounded-lg border border-white/10 bg-[#101011] ${
-            project.featured ? "lg:col-span-2" : ""
+            wideFeatured && project.featured ? "lg:col-span-2" : ""
           }`}
         >
           <div className="relative border-b border-white/10 bg-[#0B0B0C] p-5">
@@ -97,18 +101,37 @@ export function PortfolioGrid({
                 </span>
               ))}
             </div>
-            <MotionAnchor
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="interactive-button secondary-cta mt-6 inline-flex rounded-full border border-[#E6B8A2]/15 px-4 py-2 text-sm font-semibold text-[#E6B8A2] hover:bg-[#E6B8A2]/8 hover:text-[#F1C8B8]"
-            >
-              View Live Site
-            </MotionAnchor>
+            <PortfolioActions project={project} />
           </div>
         </MotionCard>
       ))}
     </MotionStagger>
+  );
+}
+
+function PortfolioActions({ project }: { project: PortfolioProject }) {
+  const caseStudyHref = getCaseStudyHref(project.slug);
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-2.5">
+      {caseStudyHref && (
+        <Link
+          href={caseStudyHref}
+          aria-label={`View Case Study: ${project.title}`}
+          className="interactive-button inline-flex min-h-11 items-center justify-center rounded-full bg-[#E6B8A2] px-4 py-2 text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8]"
+        >
+          View Case Study
+        </Link>
+      )}
+      <MotionAnchor
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="interactive-button secondary-cta inline-flex min-h-11 items-center justify-center rounded-full border border-[#E6B8A2]/15 px-4 py-2 text-sm font-semibold text-[#E6B8A2] hover:bg-[#E6B8A2]/8 hover:text-[#F1C8B8]"
+      >
+        {caseStudyHref ? "Visit Website" : "View Live Site"}
+      </MotionAnchor>
+    </div>
   );
 }
 
