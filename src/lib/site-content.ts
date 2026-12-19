@@ -117,7 +117,7 @@ export const portfolioProjects = [
     tone: "Coaching • Programs • Enrollment",
     href: "https://jorgepenskytennisacademy.com/",
     liveUrl: "https://jorgepenskytennisacademy.com/",
-    iframeUrl: "https://jorgepenskytennisacademy.com/",
+    iframeUrl: "https://www.jorgepenskytennisacademy.com/",
     mobilePreviewImage: "/portfolio/jorge-pensky-tennis-academy-mobile-preview.jpg",
     featured: false,
   },

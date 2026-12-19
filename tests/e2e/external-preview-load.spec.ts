@@ -1,41 +1,69 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Frame, type Locator, type Response } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
-test('observe real external iframe loads without enabling interaction', async ({ page }) => {
+async function observe(iframe: Locator, responses: Map<Frame, Response>, parent: URL) {
+  await iframe.scrollIntoViewIfNeeded();
+  const src = await iframe.getAttribute('src');
+  const title = await iframe.getAttribute('title');
+  const frame = await (await iframe.elementHandle())?.contentFrame();
+  if (!src || !frame) throw new Error('Missing preview source or frame: ' + title);
+
+  let documentTitle = '';
+  let error: string | null = null;
+  try {
+    documentTitle = (await frame.locator('head > title').first().textContent({ timeout: 8_000 }))?.trim() ?? '';
+  } catch (failure) {
+    error = String(failure);
+  }
+
+  const response = responses.get(frame);
+  const observedUrl = frame.url();
+  const expected = new URL(src);
+  const correctSite = response?.ok() && new URL(response.url()).origin === expected.origin;
+  const loaded = !!(correctSite && observedUrl.startsWith(expected.origin + '/') && documentTitle);
+  const ancestors = response?.headers()['content-security-policy']?.split(';')
+    .map(value => value.trim().replace(/\s+/g, ' '))
+    .find(value => value.startsWith('frame-ancestors '));
+  // Recognize only the verified public-origin policy, not arbitrary timeouts or HTTP errors.
+  const restricted = correctSite && ['localhost', '127.0.0.1', '[::1]'].includes(parent.hostname)
+    && ancestors === "frame-ancestors 'self' https://treydmarktech.com https://www.treydmarktech.com";
+  const outcome = loaded ? 'document-loaded' : restricted ? 'localhost-excluded-by-policy' : 'unconfirmed';
+  return { title, src, observedUrl, status: response?.status(), documentTitle, ancestors, outcome, error };
+}
+
+test('observe real external iframe loads without enabling interaction', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const responses = new Map<Frame, Response>();
   const failures: { url: string; error: string | null }[] = [];
-  const documents: { url: string; status: number; xFrameOptions?: string; contentSecurityPolicy?: string }[] = [];
-  await page.route('**/*', async route => {
-    // Remote previews may issue analytics or API writes without visitor input.
-    // Allow only read requests throughout this diagnostic.
-    if (!['GET', 'HEAD'].includes(route.request().method())) await route.abort();
-    else await route.continue();
-  });
+  const observations: Awaited<ReturnType<typeof observe>>[] = [];
+  await page.route('**/*', route =>
+    ['GET', 'HEAD'].includes(route.request().method()) ? route.continue() : route.abort());
   page.on('requestfailed', request => {
     if (request.isNavigationRequest()) failures.push({ url: request.url(), error: request.failure()?.errorText ?? null });
   });
   page.on('response', response => {
-    if (response.request().isNavigationRequest()) documents.push({ url: response.url(), status: response.status(), xFrameOptions: response.headers()['x-frame-options'], contentSecurityPolicy: response.headers()['content-security-policy'] });
+    if (response.request().isNavigationRequest()) responses.set(response.frame(), response);
   });
-  await page.goto('/projects');
-  const frames = page.locator('[data-live-preview] iframe');
-  await expect(frames).toHaveCount(6);
-  const observations = [];
-  for (const iframe of await frames.all()) {
-    await iframe.scrollIntoViewIfNeeded();
-    const element = await iframe.elementHandle();
-    const frame = await element?.contentFrame();
-    let loaded = false;
-    let error: string | null = null;
-    try {
-      await frame?.waitForURL(url => url.href !== 'about:blank', { timeout: 15_000 });
-      await frame?.waitForLoadState('domcontentloaded', { timeout: 15_000 });
-      loaded = !!frame?.url().startsWith('https://');
-      if (!loaded) error = 'Browser rendered an error document; inspect navigation failures and response embedding policies.';
-    } catch (failure) { error = String(failure); }
-    observations.push({ title: await iframe.getAttribute('title'), src: await iframe.getAttribute('src'), observedUrl: frame?.url(), loaded, error });
-    await expect(iframe).toHaveAttribute('inert', '');
+
+  try {
+    await page.goto('/projects', { waitUntil: 'domcontentloaded' });
+    const frames = page.locator('[data-live-preview] iframe');
+    await expect(frames).toHaveCount(6);
+    for (const iframe of await frames.all()) {
+      await expect(iframe).toHaveAttribute('inert', '');
+      const result = await observe(iframe, responses, new URL(page.url()));
+      observations.push(result);
+      await expect(iframe).toHaveAttribute('inert', '');
+      if (result.outcome === 'unconfirmed') {
+        console.warn('Unconfirmed external preview:', result.title, result.status, result.observedUrl);
+        testInfo.annotations.push({ type: 'preview-warning', description: result.src });
+      }
+    }
+  } finally {
+    const evidence = { project: testInfo.project.name, parent: page.url(), observations, failures };
+    const path = testInfo.outputPath('external-frame-load-results.json');
+    await writeFile(path, JSON.stringify(evidence, null, 2));
+    await testInfo.attach('external-frame-load-results', { path, contentType: 'application/json' });
+    console.log(JSON.stringify(observations));
   }
-  const evidence = { observations, documents, failures, interactionsEnabled: false, nonReadRequestsBlocked: true };
-  await writeFile('../external-frame-load-results.json', JSON.stringify(evidence, null, 2));
-  console.log(JSON.stringify(observations));
 });

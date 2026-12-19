@@ -45,7 +45,13 @@ async function fillInquiry(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   // Keep this suite local and synthetic; never use the real provider.
-  await page.route(/https:\/\/(luxerealtyphotography|sellwithcaseyjames|jorgepenskytennisacademy)\.com\/.*/, route => route.fulfill({ contentType: 'text/html', body: '<html><body>Preview fixture</body></html>' }));
+  await page.route('**/*', route => {
+    const request = route.request();
+    if (request.isNavigationRequest() && request.frame().parentFrame()) {
+      return route.fulfill({ contentType: 'text/html', body: '<html><body>Preview fixture</body></html>' });
+    }
+    return route.fallback();
+  });
   await page.goto('/');
 });
 
