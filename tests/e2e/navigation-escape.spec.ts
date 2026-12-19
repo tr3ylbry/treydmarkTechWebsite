@@ -156,10 +156,11 @@ for (const path of ["/", "/projects"]) {
 
   test(`${path}: every pointer-activated menu link closes and reaches its destination`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
+    // Run the self-link last: its URL already matches before WebKit finishes navigating.
     for (const [label, href] of [
-      ["Work", "/projects"], ["About", "/#about"], ["Services", "/#services"],
+      ["About", "/#about"], ["Services", "/#services"],
       ["Process", "/#process"], ["Pricing", "/#pricing"], ["Contact", "/#contact"],
-      ["Start a Project", "/#contact"],
+      ["Start a Project", "/#contact"], ["Work", "/projects"],
     ]) {
       await page.goto(path);
       const toggle = page.getByRole("button", { name: /navigation menu/ });
