@@ -9,7 +9,11 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
+
+const subscribe = () => () => {};
 
 import { budgetOptions, inquiryLimits, isMailbox, serviceOptions, timelineOptions, validateInquiry, type InquiryField, type FieldErrors } from "@/lib/inquiry-schema";
 
@@ -24,6 +28,8 @@ const genericSubmitError =
 export function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const touched = useRef(new Set<InquiryField>());
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
@@ -41,6 +47,25 @@ export function ContactForm() {
       delete next[field];
       return next;
     });
+  }
+
+  useEffect(() => {
+    if (isSubmitting || (!submitError && !submitSuccess)) return;
+    // Keep reset-induced blur out of the next validation cycle.
+    statusRef.current?.focus();
+    submitting.current = false;
+  }, [isSubmitting, submitError, submitSuccess]);
+
+  function validateText(form: HTMLFormElement, target: EventTarget, blur: boolean) {
+    if (submitting.current || !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    const field = (target.id === "website-display" ? "website" : target.name) as InquiryField;
+    if (!["name", "email", "phone", "business", "website", "message"].includes(field)) return;
+    if (blur) touched.current.add(field);
+    if (!touched.current.has(field)) return;
+    const values = Object.fromEntries(new FormData(form)) as Record<InquiryField, string>;
+    if (field === "website") values.website = getWebsiteSubmissionValue(target.value);
+    const error = validateInquiryForm(values)[field];
+    setFieldErrors(current => ({ ...current, [field]: error }));
   }
 
   function handleWebsiteChange(event: ChangeEvent<HTMLInputElement>) {
@@ -62,7 +87,8 @@ export function ContactForm() {
 
     setSubmitError(null);
     setSubmitSuccess(null);
-    setFieldErrors(nextFieldErrors);
+    Object.keys(payload).forEach(key => touched.current.add(key as InquiryField));
+    flushSync(() => setFieldErrors(nextFieldErrors));
 
     if (Object.keys(nextFieldErrors).length > 0) {
       const first = Object.keys(nextFieldErrors)[0];
@@ -92,6 +118,7 @@ export function ContactForm() {
       if (!result || typeof result !== "object" || !("success" in result) || result.success !== true || !("code" in result) || result.code !== "accepted") {
         throw new Error("Unconfirmed submission");
       }
+      touched.current.clear();
       form.reset();
       setWebsiteValue("");
       setFieldErrors({});
@@ -102,19 +129,25 @@ export function ContactForm() {
     } catch {
       setSubmitError("We could not confirm your inquiry was accepted. Please contact Treydmark directly before retrying.");
     } finally {
-      submitting.current = false;
       setIsSubmitting(false);
-      statusRef.current?.focus();
     }
   }
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
+      onBlur={event => validateText(event.currentTarget, event.target, true)}
+      onChange={event => {
+        setSubmitSuccess(null);
+        validateText(event.currentTarget, event.target, false);
+      }}
       noValidate
       aria-busy={isSubmitting}
       className="rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
     >
+      <noscript>Please enable JavaScript to send an inquiry.</noscript>
+      <fieldset disabled={!hydrated} className="min-w-0">
       <div hidden aria-hidden="true">
         <label htmlFor="company-website">Leave this field empty</label>
         <input id="company-website" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" maxLength={inquiryLimits.companyWebsite} />
@@ -231,6 +264,7 @@ export function ContactForm() {
           {submitError || submitSuccess || ""}
         </p>
       </div>
+      </fieldset>
       {fallbackEmail && isMailbox(fallbackEmail) ? (
         <a href={`mailto:${fallbackEmail}`} className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]">
           Email Treydmark directly

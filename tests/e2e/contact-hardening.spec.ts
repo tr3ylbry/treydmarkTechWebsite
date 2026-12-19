@@ -1,5 +1,35 @@
 import { expect, test, type Page } from '@playwright/test';
 
+test('blur, correction and Enter reset keep announcements consistent', async ({ page }) => {
+  await page.route('**/api/inquiry', route => route.fulfill({ json: { success: true, code: 'accepted' } }));
+  const form = page.locator('#contact form');
+  const email = form.locator('#email');
+  await email.fill('bad');
+  await email.press('Tab');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await email.fill('stillbad');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await email.fill('visitor@example.test');
+  await expect(email).toHaveAttribute('aria-invalid', 'false');
+  await fillInquiry(page);
+  await email.press('Enter');
+  await expect(form.getByRole('status')).toBeFocused();
+  await expect(form.getByRole('status')).toContainText('accepted');
+  await expect(email).toHaveValue('');
+  await expect(form.locator('[aria-invalid=true], [role=alert]')).toHaveCount(0);
+});
+
+test('no script cannot submit personal details', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto(baseURL!);
+    await expect(page.locator('#contact form #name')).toBeDisabled();
+    await expect(page.locator('#contact form button[type=submit]')).toBeDisabled();
+  } finally {
+    await page.close();
+  }
+});
+
 async function fillInquiry(page: Page) {
   await page.getByLabel('Name', { exact: true }).fill('Synthetic Visitor');
   await page.getByLabel('Email', { exact: true }).fill('visitor@example.test');
