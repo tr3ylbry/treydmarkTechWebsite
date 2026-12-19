@@ -17,6 +17,9 @@ test('blur, correction and Enter reset keep announcements consistent', async ({ 
   await expect(form.getByRole('status')).toContainText('accepted');
   await expect(email).toHaveValue('');
   await expect(form.locator('[aria-invalid=true], [role=alert]')).toHaveCount(0);
+  await form.getByRole('combobox', { name: 'Service Interested In' }).click();
+  await form.getByRole('option', { name: 'Starter Site', exact: true }).click();
+  await expect(form.getByText(/Inquiry accepted/)).toHaveCount(0);
 });
 
 test('no script cannot submit personal details', async ({ browser, baseURL }) => {
@@ -50,6 +53,11 @@ test('validation stays quiet initially, focuses invalid field, and hides honeypo
   const form = page.locator('#contact form');
   await expect(form.getByText('This field is required.', { exact: true })).toHaveCount(0);
   await expect(form.locator('[name="companyWebsite"]')).toBeHidden();
+  for (const [field, token] of Object.entries({
+    name: 'name', email: 'email', phone: 'tel', business: 'organization', companyWebsite: 'off',
+  })) {
+    await expect(form.locator(`[name="${field}"]`)).toHaveAttribute('autocomplete', token);
+  }
   await expect(form.locator('[name="companyWebsite"]')).toHaveAttribute('tabindex', '-1');
   await form.getByRole('button', { name: 'Send Inquiry' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
@@ -72,7 +80,11 @@ test('accepted mock sends empty honeypot, prevents duplicates, and resets only a
   await expect(page.locator('#contact form')).toHaveAttribute('aria-busy', 'true');
   await expect(page.getByRole('button', { name: 'Sending...' })).toBeDisabled();
   await expect.poll(() => calls).toBe(1);
+  await expect(page.locator('#contact #email')).toBeDisabled();
+  await expect(page.locator('#contact #message')).toBeDisabled();
+  await expect(page.locator('#contact #service-trigger')).toBeDisabled();
   release();
+  await expect(page.locator('#contact #email')).toBeEditable();
   const status = page.locator('#contact [role="status"]');
   await expect(status).toContainText('Inquiry accepted for sending.');
   await expect(status).toBeFocused();
@@ -96,10 +108,10 @@ for (const failure of [{ status: 429, body: { error: 'Too many attempts. Please 
   });
 }
 
-test('actual Next route rejects foreign origins and invalid shapes before delivery', async ({ request }) => {
+test('actual Next route rejects foreign origins and invalid shapes before delivery', async ({ request, baseURL }) => {
   const foreign = await request.post('/api/inquiry', { headers: { origin: 'https://foreign.test' }, data: {} });
   expect(foreign.status()).toBe(403);
-  const invalid = await request.post('/api/inquiry', { headers: { origin: 'http://localhost:3106' }, data: { name: [] } });
+  const invalid = await request.post('/api/inquiry', { headers: { origin: new URL(baseURL!).origin }, data: { name: [] } });
   expect(invalid.status()).toBe(400);
   expect(invalid.headers()['cache-control']).toBe('no-store');
 });

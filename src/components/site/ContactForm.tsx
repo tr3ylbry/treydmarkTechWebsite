@@ -38,6 +38,7 @@ export function ContactForm() {
   const [resetToken, setResetToken] = useState(0);
 
   function clearFieldError(field: InquiryField) {
+    setSubmitSuccess(null);
     setFieldErrors((current) => {
       if (!current[field]) {
         return current;
@@ -147,7 +148,7 @@ export function ContactForm() {
       className="rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
     >
       <noscript>Please enable JavaScript to send an inquiry.</noscript>
-      <fieldset disabled={!hydrated} className="min-w-0">
+      <fieldset disabled={!hydrated || isSubmitting} className="min-w-0">
       <div hidden aria-hidden="true">
         <label htmlFor="company-website">Leave this field empty</label>
         <input id="company-website" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" maxLength={inquiryLimits.companyWebsite} />
@@ -371,7 +372,7 @@ function Field({
   onValueChange,
 }: {
   label: string;
-  name: InquiryField;
+  name: "name" | "email" | "phone" | "business";
   placeholder: string;
   type?: string;
   required?: boolean;
@@ -388,6 +389,7 @@ function Field({
       <input
         id={name}
         name={name}
+        autoComplete={{ name: "name", email: "email", phone: "tel", business: "organization" }[name]}
         type={type}
         required={required}
         maxLength={inquiryLimits[name]}
