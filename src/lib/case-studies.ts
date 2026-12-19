@@ -11,6 +11,19 @@ export type CaseStudyImage = CaseStudyMedia & {
   caption: string;
 };
 
+type HomepageCapture = {
+  desktop: Omit<CaseStudyMedia, "alt">;
+  mobile: Omit<CaseStudyMedia, "alt">;
+  alt: string;
+  platform: string;
+  caption: string;
+};
+
+export type HomepageComparison = {
+  before: HomepageCapture;
+  after: HomepageCapture;
+};
+
 type CaseStudyContent = {
   headline: string;
   description: string;
@@ -19,6 +32,7 @@ type CaseStudyContent = {
   result: string;
   services: readonly string[];
   hero: CaseStudyImage;
+  homepageComparison?: HomepageComparison;
   details: readonly CaseStudyImage[];
   comparison?: {
     images: readonly [CaseStudyMedia, CaseStudyMedia];
@@ -33,11 +47,11 @@ const studies = {
   "luxe-realty-photography": {
     headline: "A website built around two markets",
     description: "See how Treydmark Tech moved Luxe Realty Photography off Squarespace and built a two-market website with regional booking and self-managed featured listings.",
-    challenge: "Luxe creates photography, video, and marketing media for real estate listings in Southern Arizona and the Phoenix area. Its former Squarespace site needed to make it easier for agents to find local work and book in the right market. Luxe also needed to keep useful existing links working and update its featured work as new properties were photographed.",
+    challenge: "The former Squarespace homepage led with a general Book Now call to action. Luxe wanted visitors in Southern Arizona and Phoenix to find work from their own market and get to booking, while keeping useful existing links and making featured listings easier to update.",
     approach: [
       {
         title: "Two markets, one website",
-        text: "Visitors choose Southern Arizona or Phoenix, then see featured work and a booking path for that market. Both regions share the same visual system and services page. Editorial layouts give photography and motion room to tell the story, while the booking path continues into Luxe’s existing Aryeo workflow. Relevant Squarespace addresses redirect to their new equivalents.",
+        text: "The Next.js rebuild starts with a market choice. Southern Arizona and Phoenix have their own landing pages and featured work, with shared services and booking through Luxe's existing Aryeo workflow. Targeted redirects take visitors from relevant Squarespace URLs to their new equivalents.",
       },
       {
         title: "A portfolio Luxe can keep current",
@@ -50,6 +64,22 @@ const studies = {
       src: "/portfolio/case-studies/luxe-markets.webp", width: 1425, height: 810,
       alt: "Luxe Realty Photography’s website offers Southern Arizona and Phoenix as two market choices.",
       caption: "The website opens with a choice of market, so agents see the work and booking path relevant to them.",
+    },
+    homepageComparison: {
+      before: {
+        desktop: { src: "/portfolio/case-studies/luxe-home-before-desktop.webp", width: 1440, height: 900 },
+        mobile: { src: "/portfolio/case-studies/luxe-home-before-mobile.webp", width: 390, height: 844 },
+        alt: "The former Luxe homepage opens with a property photograph and a general Book Now button.",
+        platform: "Squarespace homepage",
+        caption: "The former homepage led with Luxe's photography and a general booking link.",
+      },
+      after: {
+        desktop: { src: "/portfolio/case-studies/luxe-home-after-desktop.webp", width: 1440, height: 900 },
+        mobile: { src: "/portfolio/case-studies/luxe-home-after-mobile.webp", width: 390, height: 844 },
+        alt: "The redesigned Luxe homepage opens with a choice of market.",
+        platform: "Next.js homepage",
+        caption: "Visitors now choose Southern Arizona or Phoenix before browsing local work.",
+      },
     },
     details: [
       {

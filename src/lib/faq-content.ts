@@ -43,6 +43,7 @@ export const faqCategories: readonly FaqCategory[] = [
       {
         id: "existing-website",
         question: "Can you improve or redesign my existing site?",
+        links: [{ label: "Explore the Luxe Realty Photography redesign", href: "/projects/luxe-realty-photography" }],
         paragraphs: [
           "Yes. A refresh can improve the parts you want to keep, such as a page layout or the mobile experience. If the site needs a deeper redesign or a move to a different platform, we’ll discuss what content, links, and tools need to carry over.",
         ],

@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 const origin = "https://www.treydmarktech.com";
+
+test("mobile redesign buyers can reach Luxe from pricing and FAQ and continue to contact", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/", "/faq"]) {
+    await page.goto(path);
+    if (path === "/faq") await page.getByText("Can you improve or redesign my existing site?").click();
+    const link = page.getByRole("link", { name: /See how Luxe moved|Explore the Luxe Realty/ });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/projects\/luxe-realty-photography$/);
+    await expect(page.locator("#case-contact")).toContainText("redesign or migration");
+    await page.getByRole("main").getByRole("link", { name: "Start a Project" }).click();
+    await expect(page.locator("#contact form")).toBeInViewport();
+  }
+});
 const studies = [
   ["luxe-realty-photography", "Luxe Realty Photography", "A website built around two markets", "https://luxerealtyphotography.com/"],
   ["jorge-pensky-tennis-academy", "Jorge Pensky Tennis Academy", "One academy website, two languages", "https://jorgepenskytennisacademy.com/"],
@@ -63,7 +79,9 @@ for (const [slug, client, headline, liveUrl] of studies) {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/portfolio\/case-studies\/.+\.webp$/);
 
     const article = page.getByRole("article");
-    await expect(article.getByRole("heading", { level: 2 })).toHaveText(["The challenge", "The approach", "What the site delivers"]);
+    const sections = ["The challenge", "The approach", "What the site delivers"];
+    if (slug === "luxe-realty-photography") sections.unshift("Homepage before and after");
+    await expect(article.getByRole("heading", { level: 2 })).toHaveText(sections);
     await expect(article.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", liveUrl);
     await expect(article.getByRole("link", { name: "Visit Website" })).toHaveAttribute("target", "_blank");
     await expect(page.getByRole("navigation", { name: "Other case studies" }).getByRole("link")).toHaveCount(2);
@@ -77,7 +95,8 @@ for (const [slug, client, headline, liveUrl] of studies) {
         Math.abs(image.width / image.height - Number(image.getAttribute("width")) / Number(image.getAttribute("height"))),
       )).toBeLessThan(0.035);
     }
-    await expect(article.getByRole("img")).toHaveCount(slug === "jorge-pensky-tennis-academy" ? 4 : 2);
+    const imageCount = slug === "luxe-realty-photography" ? 3 : slug === "jorge-pensky-tennis-academy" ? 4 : 2;
+    await expect(article.getByRole("img")).toHaveCount(imageCount);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All projects" });
@@ -87,6 +106,61 @@ for (const [slug, client, headline, liveUrl] of studies) {
   });
 }
 
+test("Luxe compares matched homepage captures with viewport-specific images", async ({ page }) => {
+  for (const width of [320, 390, 767, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects/luxe-realty-photography");
+
+    const comparison = page.getByRole("region", { name: "Homepage before and after" });
+    const before = comparison.getByRole("figure", { name: "Before homepage screenshot" });
+    const after = comparison.getByRole("figure", { name: "After homepage screenshot" });
+    await expect(before).toContainText("Squarespace homepage");
+    await expect(after).toContainText("Next.js homepage");
+    const isDesktop = width >= 768;
+    const variant = isDesktop ? "desktop" : "mobile";
+    const boxes = [];
+    for (const [era, figure] of [["before", before], ["after", after]] as const) {
+      const image = figure.getByRole("img");
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveAttribute("alt", /Luxe homepage/);
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => (
+        img.complete && img.currentSrc ? new URL(img.currentSrc).pathname : ""
+      ))).toBe("/portfolio/case-studies/luxe-home-" + era + "-" + variant + ".webp");
+      const dimensions = await image.evaluate((img: HTMLImageElement) => ({
+        natural: [img.naturalWidth, img.naturalHeight],
+        renderedRatio: img.clientWidth / img.clientHeight,
+      }));
+      expect(dimensions.natural).toEqual(isDesktop ? [1440, 900] : [390, 844]);
+      expect(dimensions.renderedRatio).toBeCloseTo(dimensions.natural[0] / dimensions.natural[1], 2);
+      const desktopLink = figure.getByRole("link", { name: "Open " + era + " desktop screenshot (opens in a new tab)" });
+      await expect(desktopLink).toContainText("Open " + era + " desktop screenshot");
+      await expect(desktopLink).toHaveAttribute("href", "/portfolio/case-studies/luxe-home-" + era + "-desktop.webp");
+      const box = await image.evaluate((img) => {
+        const rect = img.getBoundingClientRect();
+        return { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height };
+      });
+      boxes.push(box);
+    }
+    const [oldImage, newImage] = boxes;
+    expect(oldImage.width).toBeCloseTo(newImage.width, 0);
+    if (isDesktop) {
+      expect(oldImage.y).toBeCloseTo(newImage.y, 0);
+      expect(newImage.x).toBeGreaterThan(oldImage.x + oldImage.width);
+    } else {
+      expect(newImage.y).toBeGreaterThan(oldImage.y + oldImage.height);
+      expect(oldImage.width).toBeLessThanOrEqual(390);
+      const sectionCenter = await comparison.evaluate((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.left + scrollX + rect.width / 2;
+      });
+      expect(oldImage.x + oldImage.width / 2).toBeCloseTo(sectionCenter, 0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await expect(page.getByRole("link", { name: "Explore the Southern Arizona site" }))
+    .toHaveAttribute("href", "https://luxerealtyphotography.com/southern-arizona");
+});
+
 test("Jorge’s desktop design leads and the inquiry comparison stacks on narrow phones", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/projects/jorge-pensky-tennis-academy");
@@ -95,8 +169,10 @@ test("Jorge’s desktop design leads and the inquiry comparison stacks on narrow
   const english = page.getByRole("img", { name: /^English inquiry field/ });
   const spanish = page.getByRole("img", { name: /^Spanish inquiry field/ });
   const checkLayout = async () => {
-    const en = await english.boundingBox();
-    const es = await spanish.boundingBox();
+    const [en, es] = await english.or(spanish).evaluateAll((images) => images.map((image) => {
+      const { x, y, width, height } = image.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
     if (!en || !es) throw new Error("Missing inquiry comparison images");
     return { en, es };
   };

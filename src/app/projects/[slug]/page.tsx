@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CaseStudyHomepageComparison } from "@/components/site/CaseStudyHomepageComparison";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { caseStudies, getCaseStudy, type CaseStudyImage } from "@/lib/case-studies";
@@ -86,7 +87,11 @@ export default async function CaseStudyPage({ params }: Props) {
             </a>
           </div>
 
-          <CaseStudyFigure image={content.hero} primary />
+          {content.homepageComparison ? (
+            <CaseStudyHomepageComparison comparison={content.homepageComparison} />
+          ) : (
+            <CaseStudyFigure image={content.hero} primary />
+          )}
 
           <div className="mx-auto mt-10 max-w-5xl sm:mt-14">
             <section className={sectionLayout} aria-labelledby="case-challenge">
@@ -166,8 +171,14 @@ export default async function CaseStudyPage({ params }: Props) {
 
           <section aria-labelledby="case-contact" className="flex flex-col items-start gap-5 border-t border-[#E6B8A2]/25 pt-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 id="case-contact" className="text-2xl font-semibold sm:text-3xl">What should your website do better?</h2>
-              <p className="mt-2 text-base leading-7 text-[#C9C9C3]">Tell me what you’re building and what it needs to accomplish.</p>
+              <h2 id="case-contact" className="text-2xl font-semibold sm:text-3xl">
+                {slug === "luxe-realty-photography" ? "Planning a redesign or migration?" : "What should your website do better?"}
+              </h2>
+              <p className="mt-2 text-base leading-7 text-[#C9C9C3]">
+                {slug === "luxe-realty-photography"
+                  ? "Choose Major Redesign / Migration and share your current site, where customers get stuck and what needs to carry over."
+                  : "Tell me what you’re building and what it needs to accomplish."}
+              </p>
             </div>
             <Link
               href="/#contact"

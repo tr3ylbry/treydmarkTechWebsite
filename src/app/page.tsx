@@ -406,6 +406,11 @@ function PricingCard({ item }: { item: PricingItem }) {
         <p className="mt-4 text-sm leading-6 text-[#BDBDB7]">
           {item.positioning}
         </p>
+        {item.name === "Major Redesign / Migration" && (
+          <Link className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4" href="/projects/luxe-realty-photography">
+            See how Luxe moved from Squarespace
+          </Link>
+        )}
       </div>
       <ul className="mt-6 grid gap-2.5">
         {visibleFeatures.map((feature) => (
