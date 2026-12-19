@@ -25,7 +25,10 @@ async function expectDismissed(page: Page) {
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveCSS("outline-style", "solid");
-  expect(await toggle.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  // Firefox may keep pointer modality after Escape. Check the rendered ring itself.
+  await expect(toggle).toHaveCSS("outline-width", "2px");
+  await expect(toggle).toHaveCSS("outline-offset", "4px");
+  await expect(toggle).toHaveCSS("outline-color", "rgba(230, 184, 162, 0.5)");
 }
 
 test.beforeEach(async ({ context }) => guardRequests(context));
