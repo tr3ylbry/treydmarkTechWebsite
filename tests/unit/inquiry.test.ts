@@ -14,6 +14,19 @@ function harness(result: unknown = { data: { id: 'synthetic-acceptance' }, error
   return { handle, sent };
 }
 
+test('preserves genuine inquiries with solicitation language and uncommon domains', async () => {
+  for (const message of [
+    'We offer SEO services but need a redesign for our agency at example.live.',
+    'Someone sent us a search index renewal pitch for example.pro. Can you help migrate our website?',
+    'I would like more information. Please contact me by email.',
+  ]) {
+    const { handle, sent } = harness();
+    assert.equal((await handle(request({ ...valid, message }))).status, 200);
+    assert.equal(sent.length, 1);
+    assert.equal((sent[0] as { subject: string }).subject, 'New Treydmark Tech inquiry');
+  }
+});
+
 test('legitimate inquiries retain escaped HTML, explicit text, fixed addressing and reply-to', async () => {
   const { handle, sent } = harness();
   const payload = { ...valid, name: `Ana & <Team> "Synthetic"`, message: 'Necesito una web para suscripciones mensuales.\nhttps://example.pro <img src=x onerror=alert(1)>', website: 'https://example.live/path', phone: '', budget: 'Not sure yet' };
