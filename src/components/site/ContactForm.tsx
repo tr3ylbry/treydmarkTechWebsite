@@ -625,6 +625,7 @@ function CustomSelectField({
         id={`${name}-trigger`}
         type="button"
         role="combobox"
+        aria-required={required}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}

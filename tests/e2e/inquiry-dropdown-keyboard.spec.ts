@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
     return route.continue();
   });
   await page.goto("/");
+  await expect(page.locator("#service-trigger")).toBeEnabled();
 });
 
 for (const [index, field] of fields.entries()) {

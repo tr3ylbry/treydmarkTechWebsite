@@ -17,6 +17,10 @@ function harness(result: unknown = { data: { id: 'synthetic-acceptance' }, error
 test('flags direct solicitation pitches without dropping or rerouting the inquiry', async () => {
   for (const message of [
     'Renew your search index listing now at example.live',
+    'Hello team, renew your search index listing now at example.live',
+    'Hi there! We offer SEO services to improve your rankings.',
+    'Hi Trey, renew your search index listing at example.live',
+    'Hello, Treydmark team, we offer SEO services to improve your rankings.',
     'Renew your search index listing now at example.pro',
     'We offer professional SEO services to improve your website rankings',
   ]) {
@@ -36,8 +40,10 @@ test('preserves genuine inquiries with solicitation language and uncommon domain
   for (const message of [
     'We offer professional SEO services to improve your website rankings, but we need a new website ourselves.',
     'We offer SEO services but need a redesign for our agency at example.live.',
+    'Hello team, we offer SEO services to improve your rankings but we need a new site.',
     'Someone sent us a search index renewal pitch for example.pro. Can you help migrate our website?',
     'I would like more information. Please contact me by email.',
+    'Hi Trey, can you help us renew our search index listing at example.live?',
   ]) {
     const { handle, sent } = harness();
     assert.equal((await handle(request({ ...valid, message }))).status, 200);

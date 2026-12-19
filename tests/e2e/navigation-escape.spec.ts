@@ -69,7 +69,7 @@ for (const path of ["/", "/projects"]) {
   test(`${path}: Escape restores focus without scrolling the page`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);
-    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
     const toggle = page.getByRole("button", { name: /navigation menu/ });
     await toggle.click();
     await leaveFocusOnBody(page);

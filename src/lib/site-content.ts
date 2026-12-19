@@ -318,7 +318,7 @@ export const growthPlans = [
     bestFor:
       "Teams that need recurring development, new features, and faster iteration.",
     positioning:
-      "A closer working relationship for ongoing product and website work.",
+      "Inquiry only. We’ll confirm scope and availability before scheduling ongoing development.",
     features: [
       "Everything in Growth Care",
       "Ongoing Development",

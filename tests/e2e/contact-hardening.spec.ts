@@ -83,6 +83,9 @@ test('accepted mock sends empty honeypot, prevents duplicates, and resets only a
   await expect(page.locator('#contact #email')).toBeDisabled();
   await expect(page.locator('#contact #message')).toBeDisabled();
   await expect(page.locator('#contact #service-trigger')).toBeDisabled();
+  for (const field of ['service', 'budget', 'timeline']) {
+    await expect(page.locator('#' + field + '-trigger')).toHaveAttribute('aria-required', 'true');
+  }
   release();
   await expect(page.locator('#contact #email')).toBeEditable();
   const status = page.locator('#contact [role="status"]');
