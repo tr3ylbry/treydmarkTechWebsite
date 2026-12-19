@@ -1,5 +1,6 @@
 import { isMailbox, validateInquiry } from "../inquiry-schema.ts";
 import { getInquiryEmailHtml, getInquiryEmailText } from "./email.ts";
+import { isPossibleSolicitation } from "./solicitation.ts";
 
 export const BODY_LIMIT = 32_768;
 const WINDOW_MS = 15 * 60_000;
@@ -70,7 +71,10 @@ export function createInquiryHandler(dependencies: Dependencies) {
       const config = dependencies.configuration();
       const fromMailbox = config.from?.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] ?? config.from;
       if (!config.configured || !config.to || !config.from || /[\x00-\x1f\x7f]/.test(config.from) || !isMailbox(config.to) || !fromMailbox || !isMailbox(fromMailbox)) return reply(503, { error: genericError });
-      const result = await dependencies.send({ from: config.from, to: [config.to], subject: "New Treydmark Tech inquiry", replyTo: parsed.payload.email, html: getInquiryEmailHtml(parsed.payload), text: getInquiryEmailText(parsed.payload) });
+      const subject = isPossibleSolicitation(parsed.payload.message)
+        ? "[Possible Solicitation] New Treydmark Tech inquiry"
+        : "New Treydmark Tech inquiry";
+      const result = await dependencies.send({ from: config.from, to: [config.to], subject, replyTo: parsed.payload.email, html: getInquiryEmailHtml(parsed.payload), text: getInquiryEmailText(parsed.payload) });
       if (!result || typeof result !== "object") return reply(502, { error: uncertainError });
       const response = result as { error?: unknown; data?: { id?: unknown } };
       if (response.error || typeof response.data?.id !== "string" || !response.data.id.trim()) return reply(502, { error: uncertainError });

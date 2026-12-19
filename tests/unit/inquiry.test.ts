@@ -14,8 +14,27 @@ function harness(result: unknown = { data: { id: 'synthetic-acceptance' }, error
   return { handle, sent };
 }
 
+test('flags direct solicitation pitches without dropping or rerouting the inquiry', async () => {
+  for (const message of [
+    'Renew your search index listing now at example.live',
+    'Renew your search index listing now at example.pro',
+    'We offer professional SEO services to improve your website rankings',
+  ]) {
+    const { handle, sent } = harness();
+    const response = await handle(request({ ...valid, message }));
+    assert.equal(response.status, 200);
+    assert.equal(sent.length, 1);
+    const email = sent[0] as { subject: string; to: string[]; replyTo: string; text: string };
+    assert.equal(email.subject, '[Possible Solicitation] New Treydmark Tech inquiry');
+    assert.deepEqual(email.to, ['owner@example.test']);
+    assert.equal(email.replyTo, valid.email);
+    assert.ok(email.text.includes(message));
+  }
+});
+
 test('preserves genuine inquiries with solicitation language and uncommon domains', async () => {
   for (const message of [
+    'We offer professional SEO services to improve your website rankings, but we need a new website ourselves.',
     'We offer SEO services but need a redesign for our agency at example.live.',
     'Someone sent us a search index renewal pitch for example.pro. Can you help migrate our website?',
     'I would like more information. Please contact me by email.',
