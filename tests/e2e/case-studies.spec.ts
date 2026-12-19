@@ -106,6 +106,48 @@ for (const [slug, client, headline, liveUrl] of studies) {
   });
 }
 
+for (const width of [767, 768]) {
+  test(`Luxe comparison stays stable during delayed image loading at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const pending = new Set<string>();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/\/portfolio\/case-studies\/luxe-home-(before|after)-(mobile|desktop)\.webp$/, async (route) => {
+      pending.add(route.request().url());
+      await gate;
+      await route.continue();
+    });
+
+    const comparison = page.getByRole("region", { name: "Homepage before and after" });
+    const images = comparison.locator("img");
+    const geometry = () => comparison.evaluate((section) =>
+      [section, ...section.querySelectorAll("figure, img, figcaption")].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height];
+      }),
+    );
+    let reserved;
+    try {
+      await page.goto("/projects/luxe-realty-photography", { waitUntil: "domcontentloaded" });
+      await expect(images).toHaveCount(2);
+      for (const image of await images.all()) await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => pending.size).toBe(2);
+      // WebKit can defer fonts.ready until the blocked images finish loading.
+      await page.waitForFunction(() => document.fonts.status === "loaded");
+      for (const image of await images.all()) {
+        await expect(image).toHaveJSProperty("naturalWidth", 0);
+        await expect(image).toBeVisible();
+      }
+      reserved = await geometry();
+    } finally {
+      release();
+    }
+    await images.evaluateAll((nodes) => Promise.all(nodes.map((node) => (node as HTMLImageElement).decode())));
+    expect(await geometry()).toEqual(reserved);
+  });
+}
+
 test("Luxe compares matched homepage captures with viewport-specific images", async ({ page }) => {
   for (const width of [320, 390, 767, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
