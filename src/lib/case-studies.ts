@@ -1,4 +1,4 @@
-import { portfolioProjects, type PortfolioProject } from "./site-content";
+import { luxeSouthernArizonaUrl, portfolioProjects, type PortfolioProject } from "./site-content";
 
 type CaseStudyMedia = {
   src: `/portfolio/case-studies/${string}.webp`;
@@ -20,6 +20,7 @@ type HomepageCapture = {
 };
 
 export type HomepageComparison = {
+  liveUrl: string;
   before: HomepageCapture;
   after: HomepageCapture;
 };
@@ -43,6 +44,14 @@ type CaseStudyContent = {
 
 type ProjectSlug = PortfolioProject["slug"];
 
+const luxeHomepage = {
+  src: "/portfolio/case-studies/luxe-home-after-desktop.webp",
+  width: 1440,
+  height: 900,
+  alt: "Luxe’s Southern Arizona homepage shows the Tucson skyline, booking and featured listings above a row of partner logos.",
+  caption: "Southern Arizona agents can book a shoot or browse featured listings right from the homepage.",
+} as const;
+
 const studies = {
   "luxe-realty-photography": {
     headline: "A website built around two markets",
@@ -60,12 +69,9 @@ const studies = {
     ],
     result: "Agents can find regional examples, see what Luxe offers, and reach the right booking path from the same website. Luxe can update each market’s portfolio independently without maintaining two sites or waiting for a developer to publish a gallery.",
     services: ["Website redesign and migration", "Multi-market navigation", "Sanity publishing", "Aryeo booking integration"],
-    hero: {
-      src: "/portfolio/case-studies/luxe-markets.webp", width: 1425, height: 810,
-      alt: "Luxe Realty Photography’s website offers Southern Arizona and Phoenix as two market choices.",
-      caption: "The website opens with a choice of market, so agents see the work and booking path relevant to them.",
-    },
+    hero: luxeHomepage,
     homepageComparison: {
+      liveUrl: luxeSouthernArizonaUrl,
       before: {
         desktop: { src: "/portfolio/case-studies/luxe-home-before-desktop.webp", width: 1440, height: 900 },
         mobile: { src: "/portfolio/case-studies/luxe-home-before-mobile.webp", width: 390, height: 844 },
@@ -74,11 +80,11 @@ const studies = {
         caption: "The former homepage led with Luxe's photography and a general booking link.",
       },
       after: {
-        desktop: { src: "/portfolio/case-studies/luxe-home-after-desktop.webp", width: 1440, height: 900 },
+        desktop: luxeHomepage,
         mobile: { src: "/portfolio/case-studies/luxe-home-after-mobile.webp", width: 390, height: 844 },
-        alt: "The redesigned Luxe homepage opens with a choice of market.",
-        platform: "Next.js homepage",
-        caption: "Visitors now choose Southern Arizona or Phoenix before browsing local work.",
+        alt: luxeHomepage.alt,
+        platform: "Southern Arizona homepage",
+        caption: luxeHomepage.caption,
       },
     },
     details: [
@@ -88,7 +94,7 @@ const studies = {
         caption: "On mobile, booking and featured listings are available directly from the market homepage.",
       },
     ],
-    liveDetail: { href: "https://luxerealtyphotography.com/southern-arizona", label: "Explore the Southern Arizona site" },
+    liveDetail: { href: luxeSouthernArizonaUrl, label: "Explore the Southern Arizona site" },
   },
   "jorge-pensky-tennis-academy": {
     headline: "One academy website, two languages",

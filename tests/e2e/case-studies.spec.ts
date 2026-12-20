@@ -82,7 +82,8 @@ for (const [slug, client, headline, liveUrl] of studies) {
     const sections = ["The challenge", "The approach", "What the site delivers"];
     if (slug === "luxe-realty-photography") sections.unshift("Homepage before and after");
     await expect(article.getByRole("heading", { level: 2 })).toHaveText(sections);
-    await expect(article.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", liveUrl);
+    const destination = slug === "luxe-realty-photography" ? "https://luxerealtyphotography.com/southern-arizona" : liveUrl;
+    await expect(article.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", destination);
     await expect(article.getByRole("link", { name: "Visit Website" })).toHaveAttribute("target", "_blank");
     await expect(page.getByRole("navigation", { name: "Other case studies" }).getByRole("link")).toHaveCount(2);
     await expect(page.getByRole("main").getByRole("link", { name: "Start a Project" })).toHaveAttribute("href", "/#contact");
@@ -157,14 +158,15 @@ test("Luxe compares matched homepage captures with viewport-specific images", as
     const before = comparison.getByRole("figure", { name: "Before homepage screenshot" });
     const after = comparison.getByRole("figure", { name: "After homepage screenshot" });
     await expect(before).toContainText("Squarespace homepage");
-    await expect(after).toContainText("Next.js homepage");
+    await expect(after).toContainText("Southern Arizona homepage");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /luxe-home-after-desktop\.webp$/);
     const isDesktop = width >= 768;
     const variant = isDesktop ? "desktop" : "mobile";
     const boxes = [];
     for (const [era, figure] of [["before", before], ["after", after]] as const) {
       const image = figure.getByRole("img");
       await image.scrollIntoViewIfNeeded();
-      await expect(image).toHaveAttribute("alt", /Luxe homepage/);
+      await expect(image).toHaveAttribute("alt", era === "before" ? /former Luxe homepage/ : /Southern Arizona homepage.*partner logos/);
       await expect.poll(() => image.evaluate((img: HTMLImageElement) => (
         img.complete && img.currentSrc ? new URL(img.currentSrc).pathname : ""
       ))).toBe("/portfolio/case-studies/luxe-home-" + era + "-" + variant + ".webp");

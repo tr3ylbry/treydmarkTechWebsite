@@ -77,6 +77,8 @@ export const servicePreviews = [
   },
 ];
 
+export const luxeSouthernArizonaUrl = "https://luxerealtyphotography.com/southern-arizona";
+
 export const portfolioProjects = [
   {
     slug: "luxe-realty-photography",
@@ -88,7 +90,7 @@ export const portfolioProjects = [
     tone: "Luxury • Media • Conversion",
     href: "https://luxerealtyphotography.com/",
     liveUrl: "https://luxerealtyphotography.com/",
-    iframeUrl: "https://luxerealtyphotography.com/southern-arizona",
+    iframeUrl: luxeSouthernArizonaUrl,
     mobilePreviewImage:
       "/portfolio/luxe-realty-photography-mobile-preview.jpg",
     featured: true,

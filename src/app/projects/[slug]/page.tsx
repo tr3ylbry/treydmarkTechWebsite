@@ -82,7 +82,7 @@ export default async function CaseStudyPage({ params }: Props) {
               {content.headline}
             </h1>
             <p className={`mt-5 max-w-[62ch] ${body}`}>{project.summary}</p>
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className={`mt-5 ${secondaryButton}`}>
+            <a href={content.homepageComparison?.liveUrl ?? project.href} target="_blank" rel="noopener noreferrer" className={`mt-5 ${secondaryButton}`}>
               Visit Website <span className="ml-2" aria-hidden="true">↗</span>
             </a>
           </div>
