@@ -17,6 +17,8 @@ test('blur, correction and Enter reset keep announcements consistent', async ({ 
   await expect(form.getByRole('status')).toContainText('accepted');
   await expect(email).toHaveValue('');
   await expect(form.locator('[aria-invalid=true], [role=alert]')).toHaveCount(0);
+  // WebKit can focus the status before scrolling it into view.
+  await expect(form.getByRole('status')).toBeInViewport({ ratio: 1 });
   await form.getByRole('combobox', { name: 'Service Interested In' }).click();
   await form.getByRole('option', { name: 'Starter Site', exact: true }).click();
   await expect(form.getByText(/Inquiry accepted/)).toHaveCount(0);
