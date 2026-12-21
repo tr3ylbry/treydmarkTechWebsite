@@ -94,7 +94,10 @@ export function ContactForm() {
     if (Object.keys(nextFieldErrors).length > 0) {
       const first = Object.keys(nextFieldErrors)[0];
       const id = first === "website" ? "website-display" : ["service", "budget", "timeline"].includes(first) ? `${first}-trigger` : first;
-      form.querySelector<HTMLElement>(`[id="${id}"]`)?.focus();
+      const invalid = form.querySelector<HTMLElement>(`[id="${id}"]`);
+      // Safari can focus the input without revealing it during a smooth page scroll.
+      invalid?.focus({ preventScroll: true });
+      invalid?.scrollIntoView({ block: "center", behavior: "instant" });
       return;
     }
 
@@ -236,7 +239,7 @@ export function ContactForm() {
             aria-invalid={Boolean(fieldErrors.message)}
             aria-describedby={fieldErrors.message ? "message-error" : undefined}
             data-invalid={fieldErrors.message ? "true" : undefined}
-            className={`interactive-field mt-2 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 py-3 text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A] ${
+            className={`interactive-field mt-2 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 py-3 text-base md:pointer-fine:text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A] ${
               fieldErrors.message ? "border-[#F8AFAF]" : ""
             }`}
             onChange={() => clearFieldError("message")}
@@ -397,7 +400,7 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         data-invalid={error ? "true" : undefined}
-        className={`${inputClassName} ${error ? "border-[#F8AFAF]" : ""}`}
+        className={`${inputClassName} max-md:text-base pointer-coarse:text-base ${error ? "border-[#F8AFAF]" : ""}`}
         onChange={() => onValueChange(name)}
       />
       <FieldError id={errorId} message={error} />
@@ -444,7 +447,7 @@ function WebsiteField({
           placeholder="yourbusiness.com"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "website-error" : undefined}
-          className="h-full w-full bg-transparent text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]"
+          className="h-full w-full bg-transparent text-base md:pointer-fine:text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]"
         />
         <input
           type="hidden"
@@ -533,7 +536,8 @@ function CustomSelectField({
     window.addEventListener("scroll", updateListboxPosition, { capture: true, passive: true });
     window.visualViewport?.addEventListener("resize", updateListboxPosition);
     window.visualViewport?.addEventListener("scroll", updateListboxPosition);
-    window.addEventListener("mousedown", handlePointerDown);
+    // Mirrored Safari can emit a document-root press before the actual option tap.
+    document.body.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("blur", handleWindowBlur);
 
     return () => {
@@ -541,7 +545,7 @@ function CustomSelectField({
       window.removeEventListener("scroll", updateListboxPosition, true);
       window.visualViewport?.removeEventListener("resize", updateListboxPosition);
       window.visualViewport?.removeEventListener("scroll", updateListboxPosition);
-      window.removeEventListener("mousedown", handlePointerDown);
+      document.body.removeEventListener("mousedown", handlePointerDown);
       window.removeEventListener("blur", handleWindowBlur);
     };
   }, [isOpen]);

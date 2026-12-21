@@ -114,6 +114,19 @@ test("open dropdown follows its trigger when the page scrolls", async ({ page })
   })).toBe(true);
 });
 
+test("a root press before a selection does not dismiss the menu, but an outside press does", async ({ page }) => {
+  const trigger = page.locator("#service-trigger");
+  await trigger.click();
+  await page.locator("html").dispatchEvent("mousedown");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("option", { name: "Growth Website", exact: true }).click();
+  await expect(trigger).toContainText("Growth Website");
+  await trigger.click();
+  await page.locator("#message").click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toContainText("Growth Website");
+});
+
 test("emulated touch still chooses every required dropdown", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 812 }, hasTouch: true });
   const page = await context.newPage();

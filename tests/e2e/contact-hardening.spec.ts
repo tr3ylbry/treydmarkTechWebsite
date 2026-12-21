@@ -56,6 +56,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('validation stays quiet initially, focuses invalid field, and hides honeypot accessibly', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 770 });
   const form = page.locator('#contact form');
   await expect(form.getByText('This field is required.', { exact: true })).toHaveCount(0);
   await expect(form.locator('[name="companyWebsite"]')).toBeHidden();
@@ -67,6 +68,11 @@ test('validation stays quiet initially, focuses invalid field, and hides honeypo
   await expect(form.locator('[name="companyWebsite"]')).toHaveAttribute('tabindex', '-1');
   await form.getByRole('button', { name: 'Send Inquiry' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
+  await expect(form.locator('#name')).toBeInViewport({ ratio: 1 });
+  await expect(form.locator('#name-error')).toBeInViewport({ ratio: 1 });
+  for (const id of ['name', 'email', 'phone', 'business', 'website-display', 'message']) {
+    await expect(form.locator('#' + id)).toHaveCSS('font-size', '16px');
+  }
   await expect(page.getByLabel('Name', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('Email', { exact: true })).toHaveAttribute('aria-describedby', 'email-error');
 });
