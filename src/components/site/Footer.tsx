@@ -1,3 +1,4 @@
+import { labsEnabled } from "@/lib/labs";
 import Link from "next/link";
 import { navItems } from "@/lib/site-content";
 
@@ -23,6 +24,11 @@ export function Footer() {
           <Link href="/faq" className="hover:text-[#F5F5F2]">
             FAQ
           </Link>
+          {labsEnabled && (
+            <Link href="/labs" prefetch={false} className="hover:text-[#F5F5F2]">
+              Treydmark Labs
+            </Link>
+          )}
         </nav>
       </div>
     </footer>

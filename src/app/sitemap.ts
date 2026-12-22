@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+import { labsEnabled } from "@/lib/labs";
+import { labsPath, astronautsPath, house } from "./labs/content";
+import { browserTrivia } from "./labs/browser-trivia";
 import { caseStudies } from "@/lib/case-studies";
 
 const siteUrl = "https://www.treydmarktech.com";
@@ -10,5 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/projects` },
     { url: `${siteUrl}/faq` },
     ...caseStudies.map(({ href }) => ({ url: `${siteUrl}${href}` })),
+    ...(labsEnabled ? [labsPath, house.path, astronautsPath, browserTrivia.path]
+      .map(path => ({ url: siteUrl + path })) : []),
   ];
 }
