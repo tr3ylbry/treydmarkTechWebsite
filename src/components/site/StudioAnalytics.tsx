@@ -117,6 +117,9 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
         <p>Treydmark Tech, operated by Treydmark LLC, saves your choice in this browser. You can use the site and send an inquiry either way.</p>
         <p>If you allow analytics, Google receives browser and session identifiers, device information, referring site, pages viewed and clicks on pricing and contact links. We also report when an unflagged inquiry is accepted for sending, not your form answers.</p>
         <p>Change your choice below the footer to stop future measurement on this browser. Inquiries use your choice when you submit. Changing it won’t erase earlier reports. We respect Global Privacy Control.</p>
+        <a className="block text-[#E6B8A2] underline" href="/privacy" target="_blank" rel="noopener noreferrer">
+          Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+        </a>
         <a className="block text-[#E6B8A2] underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">How Google uses data</a>
         <button type="button" className="min-h-11 rounded-full border border-white/40 px-5" onClick={() => details.current?.close()}>Close</button>
       </dialog>

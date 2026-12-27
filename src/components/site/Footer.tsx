@@ -24,6 +24,9 @@ export function Footer() {
           <Link href="/faq" className="hover:text-[#F5F5F2]">
             FAQ
           </Link>
+          <a href="/privacy" className="hover:text-[#F5F5F2]">
+            Privacy Policy
+          </a>
           {labsEnabled && (
             <Link href="/labs" prefetch={false} className="hover:text-[#F5F5F2]">
               Treydmark Labs

@@ -73,6 +73,22 @@ test("production loader waits for permission; withdrawal deletes only GA cookies
   expect(await page.evaluate(() => document.cookie)).toBe("unrelated=test");
 });
 
+test("the policy stays outside measurement even after opt-in", async ({ page, baseURL }) => {
+  const scripts = await offline(page, baseURL!);
+  await page.goto(studioOrigin);
+  const inquiryLink = page.locator('form a[href="/privacy"]');
+  await expect(inquiryLink).toHaveAttribute("target", "_blank");
+  await page.getByRole("button", { name: "Allow analytics" }).click();
+  await expect.poll(() => scripts.length).toBe(1);
+  await page.locator('footer a[href="/privacy"]').click();
+  await expect(page).toHaveURL(studioOrigin + "/privacy");
+  await expect(page.getByRole("heading", { name: "Website Privacy Policy" })).toBeVisible();
+  await expect(page.locator(".studio-notice")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Change preference/ })).toHaveCount(0);
+  expect(await commands(page)).toBe("[]");
+  expect(scripts).toHaveLength(1);
+});
+
 test("a failed withdrawal write cannot leave a readable opt-in", async ({ page, baseURL }) => {
   await offline(page, baseURL!);
   await page.goto(studioOrigin);
@@ -107,6 +123,7 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
     const details = page.getByRole("button", {name:"Privacy details"});
     await details.press("Enter");
     await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("link", { name: /Privacy Policy/ })).toHaveAttribute("href", "/privacy");
     await page.keyboard.press("Escape");
     await expect(details).toBeFocused();
     await page.keyboard.press("Tab");

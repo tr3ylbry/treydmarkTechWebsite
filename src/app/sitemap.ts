@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl },
     { url: `${siteUrl}/projects` },
     { url: `${siteUrl}/faq` },
+    { url: `${siteUrl}/privacy` },
     ...caseStudies.map(({ href }) => ({ url: `${siteUrl}${href}` })),
     ...(labsEnabled ? [labsPath, house.path, astronautsPath, browserTrivia.path]
       .map(path => ({ url: siteUrl + path })) : []),

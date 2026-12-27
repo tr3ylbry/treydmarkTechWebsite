@@ -250,6 +250,12 @@ export function ContactForm() {
         </div>
       </div>
 
+      <p className="mt-5 text-sm leading-6 text-[#C9C9C3]">
+        How we handle your information:{" "}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#E6B8A2] underline underline-offset-4">
+          Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="submit"
