@@ -6,6 +6,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { modernizationServices } from "@/lib/site-content";
 import { getCaseStudy } from "@/lib/case-studies";
+import { StudyLink } from "@/components/site/CaseStudyNavigation";
 
 const services = [
   {
@@ -90,7 +91,7 @@ export default async function Service({ params }: Props) {
               </Link>
             </div>
           </div>
-          <Link href={study.href} className="group mx-auto block w-full max-w-xl rounded-lg focus-visible:outline-offset-4">
+          <StudyLink source={service.slug} href={study.href} className="group mx-auto block w-full max-w-xl rounded-lg focus-visible:outline-offset-4">
             {homepageComparison ? (
               <div className="grid grid-cols-2 gap-3 sm:gap-5">
                 {(["before", "after"] as const).map(era => {
@@ -125,7 +126,7 @@ export default async function Service({ params }: Props) {
             <span className="mt-3 inline-block text-sm font-medium text-[#E6B8A2] group-hover:underline">
               View Case Study <span aria-hidden="true">→</span>
             </span>
-          </Link>
+          </StudyLink>
         </div>
 
         <section className="my-12 border-y border-white/15 py-10 sm:my-16">

@@ -23,6 +23,90 @@ const studies = [
   ["the-brassanovas", "The Brassanovas", "Stage energy, without a second calendar to maintain", "https://thebrassanovas.com/"],
 ] as const;
 
+const entrances = [
+  ["/", "See the Redesign", "Back to Home", "/"],
+  ["/", "View Case Study: Luxe", "Back to Selected Work", "/#work"],
+  ["/", "View Case Study: The Brassanovas", "Back to Selected Work", "/#work"],
+  ["/", "See How Luxe Moved", "Back to Pricing", "/#pricing"],
+  ["/services/website-redesign", "View Case Study", "Back to Website Redesign", "/services/website-redesign"],
+  ["/services/inquiry-and-booking", "View Case Study", "Back to Inquiry & Booking", "/services/inquiry-and-booking"],
+  ["/faq", "Explore the Luxe Realty", "Back to FAQ", "/faq#existing-website"],
+  ...studies.map(([, client]) => ["/projects", "View Case Study: " + client, "All Projects", "/projects"]),
+];
+
+entrances.forEach(([path, name, label, destination], index) => {
+  test(`case return: ${path} via ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: index % 2 ? 390 : 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    if (path === "/faq") await page.locator("#existing-website summary").click();
+    const entry = page.getByRole("main").getByRole("link", { name });
+    await page.evaluate(() => document.fonts.ready);
+    await entry.evaluate(el => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      window.scrollTo({ top: Math.round(window.scrollY), behavior: "instant" });
+    });
+    await entry.focus();
+    const y = await page.evaluate(() => window.scrollY);
+    const href = await entry.getAttribute("href");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(href!);
+    const top = page.getByRole("navigation", { name: "Breadcrumb" });
+    const end = page.getByRole("navigation", { name: "Continue browsing" });
+    for (const nav of [top, end]) {
+      await expect(nav.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", destination);
+    }
+    await expect(end.getByText("View All Projects")).toHaveCount(path === "/projects" ? 0 : 1);
+    await (index % 2 ? end : top).getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(destination);
+    await expect(entry).toBeFocused();
+    await expect(entry).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(y, 0);
+  });
+});
+
+test("case return: related studies keep the entry point through browser history and reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /See the Redesign/ }).click();
+  const home = page.getByRole("navigation", { name: "Breadcrumb" }).getByText("Back to Home");
+  await expect(home).toBeVisible();
+  await page.getByRole("navigation", { name: "Other case studies" }).getByText("The Brassanovas").click();
+  await expect(page).toHaveURL("/projects/the-brassanovas");
+  await expect(home).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL("/projects/luxe-realty-photography");
+  await expect(home).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL("/projects/the-brassanovas");
+  await page.reload();
+  await expect(home).toBeVisible();
+  await home.click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("link", {name:/See the Redesign/})).toBeFocused();
+  await page.goto("/projects/the-brassanovas");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByText("All Projects")).toBeVisible();
+});
+
+test("case return: a changed viewport refocuses the project and a new tab has no prior context", async ({ page, context }) => {
+  await page.goto("/");
+  const entry = page.getByRole("link", { name: "View Case Study: The Brassanovas" });
+  await entry.click();
+  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumb).toContainText("Back to Selected Work");
+  const fresh = await context.newPage();
+  try {
+    await fresh.goto(page.url());
+    await expect(fresh.getByRole("navigation", { name: "Breadcrumb" })).toContainText("All Projects");
+  } finally {
+    await fresh.close();
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
+  await breadcrumb.getByRole("link").click();
+  await expect(entry).toBeFocused();
+  await expect(entry).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => entry.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(80);
+});
+
 test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\/(?:www\.)?(?:luxerealtyphotography|sellwithcaseyjames|jorgepenskytennisacademy|thebrassanovas|heartofthematterschoolofmusic|hondoshandyman)\.com\/.*/, (route) =>
     route.fulfill({ contentType: "text/html", body: "<html><body>Preview fixture</body></html>" }),

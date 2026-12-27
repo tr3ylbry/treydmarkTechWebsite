@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { faqCategories } from "@/lib/faq-content";
+import { StudyLink } from "@/components/site/CaseStudyNavigation";
 
 const title = "Frequently Asked Questions | Treydmark Tech";
 const description =
@@ -93,9 +94,15 @@ export default function FaqPage() {
                         <ul className="space-y-2">
                           {item.links.map((link) => (
                             <li key={link.href}>
-                              <Link href={link.href} className="font-medium text-[#E6B8A2] underline underline-offset-4 hover:text-foreground">
-                                {link.label}
-                              </Link>
+                              {link.href.startsWith("/projects/") ? (
+                                <StudyLink source="faq" href={link.href} className="font-medium text-[#E6B8A2] underline underline-offset-4 hover:text-foreground">
+                                  {link.label}
+                                </StudyLink>
+                              ) : (
+                                <Link href={link.href} className="font-medium text-[#E6B8A2] underline underline-offset-4 hover:text-foreground">
+                                  {link.label}
+                                </Link>
+                              )}
                             </li>
                           ))}
                         </ul>

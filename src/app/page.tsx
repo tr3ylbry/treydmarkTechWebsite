@@ -11,6 +11,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { PortfolioGrid } from "@/components/site/PortfolioGrid";
+import { StudyLink } from "@/components/site/CaseStudyNavigation";
 import {
   complimentaryCareTerms,
   growthPlans,
@@ -99,7 +100,7 @@ function HeroSection() {
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-xl">
-      <Link href="/projects/luxe-realty-photography" className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#E6B8A2]">
+      <StudyLink source="home" href="/projects/luxe-realty-photography" className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#E6B8A2]">
         <div className="relative pb-[9%] pr-[8%]">
           <Image
             src="/portfolio/case-studies/luxe-home-after-desktop.webp"
@@ -118,7 +119,7 @@ function HeroVisual() {
           <span>Luxe Realty Photography</span>
           <span className="text-[#E6B8A2] group-hover:underline">See the Redesign <span aria-hidden="true">→</span></span>
         </div>
-      </Link>
+      </StudyLink>
     </div>
   );
 }
@@ -387,9 +388,9 @@ function PricingCard({ item }: { item: PricingItem }) {
           {item.positioning}
         </p>
         {item.name === "Major Redesign / Migration" && (
-          <Link className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4" href="/projects/luxe-realty-photography">
+          <StudyLink source="pricing" className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4" href="/projects/luxe-realty-photography">
             See How Luxe Moved from Squarespace
-          </Link>
+          </StudyLink>
         )}
       </div>
       <ul className="mt-6 grid gap-2.5">
@@ -435,9 +436,9 @@ function AboutSection() {
           </h3>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
             If we sat down to talk about your website, I’d ask, “What do you
-            find yourself explaining over the phone every day?” For a tennis
-            academy, that might mean helping a parent
-            choose the right program before they ask about a lesson.
+            find yourself explaining over the phone every day?” Your answers
+            help me decide what to put on the homepage, which services need
+            more detail, and what to ask on your inquiry form.
           </p>
           <p className="mt-4 max-w-2xl text-base leading-8 text-[#C9C9C3]">
             My background is in software development, from customer-facing apps
@@ -449,9 +450,9 @@ function AboutSection() {
               <h4 className="font-semibold text-[#F5F5F2]">What Goes Into the Work</h4>
               <ul className="mt-5 space-y-3">
                 {whatGoesIntoTheWork.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-6 text-[#C9C9C3]">
-                    <span aria-hidden="true" className="mt-[0.7rem] h-px w-4 shrink-0 bg-[#E6B8A2]" />
-                    {item}
+                  <li key={item} className="flex items-center gap-3 text-sm leading-6 text-[#C9C9C3]">
+                    <span aria-hidden="true" className="h-px w-4 shrink-0 bg-[#E6B8A2]" />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>

@@ -35,7 +35,7 @@ export default function ProjectsPage() {
                 step. Read the stories behind selected projects or explore the live sites.
               </p>
             </MotionReveal>
-            <PortfolioGrid projects={portfolioProjects} headingLevel="h2" />
+            <PortfolioGrid projects={portfolioProjects} source="projects" />
             <div className="mt-14 flex flex-col gap-5 rounded-lg border border-[#E6B8A2]/20 bg-[#E6B8A2]/[0.045] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <div>
                 <h2 className="text-2xl font-semibold">Have a project in mind?</h2>
