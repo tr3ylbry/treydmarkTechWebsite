@@ -30,7 +30,7 @@ export const faqCategories: readonly FaqCategory[] = [
         paragraphs: [
           "We work with businesses and independent professionals who want a website that reflects how they work and makes it easy for customers to take the next step. Our projects span real estate, local services, live music, and education.",
         ],
-        links: [{ label: "Explore our work", href: "/projects" }],
+        links: [{ label: "Explore Our Work", href: "/projects" }],
       },
       {
         id: "process-and-timeline",
@@ -43,7 +43,7 @@ export const faqCategories: readonly FaqCategory[] = [
       {
         id: "existing-website",
         question: "Can you improve or redesign my existing site?",
-        links: [{ label: "Explore the Luxe Realty Photography redesign", href: "/projects/luxe-realty-photography" }],
+        links: [{ label: "Explore the Luxe Realty Photography Redesign", href: "/projects/luxe-realty-photography" }],
         paragraphs: [
           "Yes. A refresh can improve the parts you want to keep, such as a page layout or the mobile experience. If the site needs a deeper redesign or a move to a different platform, we’ll discuss what content, links, and tools need to carry over.",
         ],
@@ -94,7 +94,7 @@ export const faqCategories: readonly FaqCategory[] = [
         paragraphs: [
           "A focused Starter Site starts at $2,000. The scope depends on the pages, content, and features you need. Your proposal spells out what’s included, what you’ll provide, and the total project fee before work begins. Ongoing care is priced separately.",
         ],
-        links: [{ label: "View current starting prices", href: "/#pricing" }],
+        links: [{ label: "View Current Starting Prices", href: "/#pricing" }],
       },
       {
         id: "payment-milestones",

@@ -163,7 +163,7 @@ export function ContactForm() {
     >
       <noscript>Please enable JavaScript to send an inquiry.</noscript>
       <fieldset disabled={!hydrated || isSubmitting} className="min-w-0">
-      <div role="group" aria-label="Inquiry type" className="mb-5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Inquiry Type" className="mb-5 flex flex-wrap gap-2">
         {[false, true].map(short => (
           <button
             key={String(short)}
@@ -179,7 +179,7 @@ export function ContactForm() {
             }}
             className="rounded-full border border-white/25 px-4 py-3 text-sm text-[#D7D7D1] aria-pressed:border-[#E6B8A2] aria-pressed:bg-[#E6B8A2]/10 aria-pressed:text-[#E6B8A2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]"
           >
-            {short ? "15-minute intro call" : "Project inquiry"}
+            {short ? "15-Minute Intro Call" : "Project Inquiry"}
           </button>
         ))}
       </div>
@@ -312,7 +312,7 @@ export function ContactForm() {
           disabled={isSubmitting}
           className="interactive-button w-full rounded-full bg-[#E6B8A2] px-6 py-4 text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
         >
-          {isSubmitting ? "Sending..." : intro ? "Request a 15-minute call" : "Send Inquiry"}
+          {isSubmitting ? "Sending..." : intro ? "Request a 15-Minute Call" : "Send Inquiry"}
         </button>
         <p
           ref={statusRef}

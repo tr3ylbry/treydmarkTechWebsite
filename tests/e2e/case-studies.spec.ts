@@ -8,7 +8,7 @@ test("mobile redesign buyers can reach Luxe from pricing and FAQ and continue to
   for (const path of ["/", "/faq"]) {
     await page.goto(path);
     if (path === "/faq") await page.getByText("Can you improve or redesign my existing site?").click();
-    const link = page.getByRole("link", { name: /See how Luxe moved|Explore the Luxe Realty/ });
+    const link = page.getByRole("link", { name: /See How Luxe Moved|Explore the Luxe Realty/ });
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/projects\/luxe-realty-photography$/);
@@ -100,7 +100,7 @@ for (const [slug, client, headline, liveUrl] of studies) {
     await expect(article.getByRole("img")).toHaveCount(imageCount);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All projects" });
+    const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All Projects" });
     await back.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/projects$/);
@@ -176,8 +176,9 @@ test("Luxe compares matched homepage captures with viewport-specific images", as
       }));
       expect(dimensions.natural).toEqual(isDesktop ? [1440, 900] : [390, 844]);
       expect(dimensions.renderedRatio).toBeCloseTo(dimensions.natural[0] / dimensions.natural[1], 2);
-      const desktopLink = figure.getByRole("link", { name: "Open " + era + " desktop screenshot (opens in a new tab)" });
-      await expect(desktopLink).toContainText("Open " + era + " desktop screenshot");
+      const linkLabel = era === "before" ? "Open Before Desktop Screenshot" : "Open After Desktop Screenshot";
+      const desktopLink = figure.getByRole("link", { name: linkLabel + " (opens in a new tab)" });
+      await expect(desktopLink).toContainText(linkLabel);
       await expect(desktopLink).toHaveAttribute("href", "/portfolio/case-studies/luxe-home-" + era + "-desktop.webp");
       const box = await image.evaluate((img) => {
         const rect = img.getBoundingClientRect();
@@ -201,7 +202,7 @@ test("Luxe compares matched homepage captures with viewport-specific images", as
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  await expect(page.getByRole("link", { name: "Explore the Southern Arizona site" }))
+  await expect(page.getByRole("link", { name: "Explore the Southern Arizona Site" }))
     .toHaveAttribute("href", "https://luxerealtyphotography.com/southern-arizona");
 });
 

@@ -117,7 +117,7 @@ function HeroVisual() {
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-sm">
           <span>Luxe Realty Photography</span>
-          <span className="text-[#E6B8A2] group-hover:underline">See the redesign <span aria-hidden="true">→</span></span>
+          <span className="text-[#E6B8A2] group-hover:underline">See the Redesign <span aria-hidden="true">→</span></span>
         </div>
       </Link>
     </div>
@@ -389,7 +389,7 @@ function PricingCard({ item }: { item: PricingItem }) {
         </p>
         {item.name === "Major Redesign / Migration" && (
           <Link className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4" href="/projects/luxe-realty-photography">
-            See how Luxe moved from Squarespace
+            See How Luxe Moved from Squarespace
           </Link>
         )}
       </div>
@@ -536,7 +536,7 @@ function ContactSection() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <MotionReveal className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#E6B8A2]">
-            Start a project
+            Start a Project
           </p>
           <h2 className="mt-4 text-[2.15rem] font-semibold leading-[1.06] text-[#F5F5F2] sm:text-5xl lg:leading-[1.02]">
             Let’s talk about what needs to change.

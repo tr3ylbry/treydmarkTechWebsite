@@ -57,7 +57,7 @@ function CaptureFigure({
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center gap-1.5 font-medium text-[#E6B8A2] underline decoration-[#E6B8A2]/45 underline-offset-4 hover:decoration-current"
         >
-          Open {label.toLowerCase()} desktop screenshot <span aria-hidden="true">&#8599;</span>
+          Open {label} Desktop Screenshot <span aria-hidden="true">&#8599;</span>
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </figcaption>

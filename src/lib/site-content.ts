@@ -18,7 +18,7 @@ export const servicePreviews = [
   {
     title: "Business Websites",
     href: "/services/website-redesign",
-    linkText: "Explore redesigns and migrations",
+    linkText: "Explore Redesigns and Migrations",
     description:
       "Focused marketing sites that present the offer and guide visitors toward the next step.",
     features: [
@@ -29,7 +29,7 @@ export const servicePreviews = [
   {
     title: "Booking & Lead Capture",
     href: "/services/inquiry-and-booking",
-    linkText: "Compare inquiry and booking options",
+    linkText: "Compare Inquiry and Booking Options",
     description:
       "Help visitors request a quote, ask a question or book a service.",
     features: [

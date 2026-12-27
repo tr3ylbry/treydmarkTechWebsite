@@ -23,12 +23,12 @@ test("switching preserves the full draft; an intro is a request, not a booking",
   });
   await page.goto("/#contact");
   await page.getByLabel("Project Details").fill("A draft for the longer form");
-  const toggle = page.getByRole("button",{name:"15-minute intro call"});
+  const toggle = page.getByRole("button",{name:"15-Minute Intro Call",exact:true});
   await toggle.press("Space");
   await expect(toggle).toHaveAttribute("aria-pressed","true");
   const form = page.locator("#contact form");
   await expect(form.locator("[aria-invalid=true]")).toHaveCount(0);
-  const submit = form.getByRole("button",{name:"Request a 15-minute call"});
+  const submit = form.getByRole("button",{name:"Request a 15-Minute Call",exact:true});
   await submit.click();
   await expect(form.locator("#name")).toBeFocused();
   await form.locator("#name").fill("Test Visitor");
@@ -45,7 +45,7 @@ test("switching preserves the full draft; an intro is a request, not a booking",
   expect(leads).toBe(1);
   expect(attempts).toBe(2);
   await expect(form.locator("#email")).toHaveValue("");
-  await page.getByRole("button", {name:"Project inquiry",exact:true}).click();
+  await page.getByRole("button", {name:"Project Inquiry",exact:true}).click();
   await expect(page.locator("#message")).toHaveValue("A draft for the longer form");
 });
 
@@ -62,12 +62,12 @@ for (const width of [320,390,768,1024,1440]) {
       await page.screenshot({path:"../output/playwright/home-" + width + ".png",animations:"disabled", fullPage:false});
     }
     await page.locator("#contact #message").fill("A private draft");
-    await page.getByRole("button",{name:"15-minute intro call"}).click();
+    await page.getByRole("button",{name:"15-Minute Intro Call",exact:true}).click();
     await expect(page.locator("#topic")).toBeVisible();
     if (process.env.GROWTH_PREVIEW && info.project.name === "chromium" && [390,1440].includes(width)) {
       await page.locator("#contact form").screenshot({path:"../output/playwright/request-" + width + ".png",animations:"disabled"});
     }
-    await page.getByRole("button",{name:"Project inquiry",exact:true}).click();
+    await page.getByRole("button",{name:"Project Inquiry",exact:true}).click();
     await expect(page.locator("#message")).toHaveValue("A private draft");
     for (const path of ["/","/services/website-redesign","/services/inquiry-and-booking"]) {
       if (path !== "/") {
@@ -86,7 +86,7 @@ for (const width of [320,390,768,1024,1440]) {
 test("service links remain visible on short screens and unknown services return 404", async ({page,request}) => {
   await page.setViewportSize({width:320,height:300});
   await page.goto("/#services");
-  const link = page.getByRole("link",{name:"Explore redesigns and migrations"});
+  const link = page.getByRole("link",{name:"Explore Redesigns and Migrations",exact:true});
   await link.focus();
   await expect.poll(()=>link.evaluate(element=>{
     for(let node: Element | null = element; node; node=node.parentElement) {

@@ -74,7 +74,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <div className="pb-8 sm:pb-11">
             <nav aria-label="Breadcrumb">
               <Link href="/projects" className={textLink}>
-                <span aria-hidden="true">←</span> All projects
+                <span aria-hidden="true">←</span> All Projects
               </Link>
             </nav>
             <p className={`mt-5 ${eyebrow}`}>{project.title}</p>
@@ -138,7 +138,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   <a href={content.liveDetail.href} target="_blank" rel="noopener noreferrer" className={`mt-3 ${textLink}`}>
                     {content.liveDetail.label} <span aria-hidden="true">↗</span>
                   </a>
-                  <h3 className="mt-7 text-base font-semibold">Services and integrations</h3>
+                  <h3 className="mt-7 text-base font-semibold">Services and Integrations</h3>
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-[#C9C9C3]">
                     {content.services.map((service) => (
                       <li className="flex gap-3" key={service}><span aria-hidden="true" className="text-[#E6B8A2]">—</span>{service}</li>
