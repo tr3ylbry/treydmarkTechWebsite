@@ -6,10 +6,12 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { modernizationServices } from "@/lib/site-content";
 import { getCaseStudy } from "@/lib/case-studies";
+import { StudyLink } from "@/components/site/CaseStudyNavigation";
 
 const services = [
   {
     slug: "website-redesign",
+    shareAlt: "Website Redesign — Luxe Realty Photography on desktop and mobile",
     title: "Website Redesign & Migration in Tucson",
     description: "Compare a targeted refresh with a full rebuild. See how Treydmark Tech plans content, redirects and inquiry paths for a small-business website migration.",
     heading: "Does your website need a refresh or a rebuild?",
@@ -23,6 +25,7 @@ const services = [
   },
   {
     slug: "inquiry-and-booking",
+    shareAlt: "Inquiry & Booking — Jorge Pensky Tennis Academy on desktop and mobile",
     title: "Inquiry Forms & Online Booking Integration",
     description: "Choose between a quote request, a program inquiry and online scheduling. Explore a Tucson tennis academy example and plan the path from first question to follow-up.",
     heading: "Should customers book now or ask first?",
@@ -49,8 +52,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = service.title + " | Treydmark Tech";
   const description = service.description;
   const url = "/services/" + service.slug;
-  return { title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: "Treydmark Tech" } };
+  const images = [{
+    url: `/portfolio/${service.slug}-share.jpg`,
+    width: 1200,
+    height: 630,
+    alt: service.shareAlt,
+  }];
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: "Treydmark Tech", images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function Service({ params }: Props) {
@@ -79,7 +91,7 @@ export default async function Service({ params }: Props) {
               </Link>
             </div>
           </div>
-          <Link href={study.href} className="group mx-auto block w-full max-w-xl rounded-lg focus-visible:outline-offset-4">
+          <StudyLink source={service.slug} href={study.href} className="group mx-auto block w-full max-w-xl rounded-lg focus-visible:outline-offset-4">
             {homepageComparison ? (
               <div className="grid grid-cols-2 gap-3 sm:gap-5">
                 {(["before", "after"] as const).map(era => {
@@ -114,7 +126,7 @@ export default async function Service({ params }: Props) {
             <span className="mt-3 inline-block text-sm font-medium text-[#E6B8A2] group-hover:underline">
               View Case Study <span aria-hidden="true">→</span>
             </span>
-          </Link>
+          </StudyLink>
         </div>
 
         <section className="my-12 border-y border-white/15 py-10 sm:my-16">

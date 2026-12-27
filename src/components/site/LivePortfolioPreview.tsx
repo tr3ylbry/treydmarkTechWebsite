@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-export function LivePortfolioPreview({ src, title }: { src: string; title: string }) {
-  const [active, setActive] = useState(false);
+const messages = {
+  paused: "Website screenshot",
+  loading: "Loading live preview…",
+  open: "Exit preview to resume page scrolling.",
+  timeout: "Preview took too long. Try again or use View Live Site.",
+};
+
+export function LivePortfolioPreview({ src, title, children }: { src: string; title: string; children: ReactNode }) {
+  const [phase, setPhase] = useState<keyof typeof messages>("paused");
+  const active = phase === "loading" || phase === "open";
+  const interactive = phase === "open";
   const id = useId();
   const shell = useRef<HTMLDivElement>(null);
   const activate = useRef<HTMLButtonElement>(null);
@@ -12,8 +21,17 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
 
   function deactivate() {
     restoreFocus.current = true;
-    setActive(false);
+    setPhase("paused");
   }
+
+  useEffect(() => {
+    if (phase !== "loading") return;
+    const timer = window.setTimeout(() => {
+      restoreFocus.current = true;
+      setPhase(current => current === "loading" ? "timeout" : current);
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   useEffect(() => {
     if (!active) {
@@ -28,7 +46,7 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
       if (event.key === "Escape") {
         event.preventDefault();
         restoreFocus.current = true;
-        setActive(false);
+        setPhase("paused");
       }
     };
     const onOutside = (event: Event) => {
@@ -36,12 +54,12 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
       // Keep the exit control mounted until focus reaches a real destination.
       if (event.type === "focusin" && event.target === document.body) return;
       if (event.target instanceof Node && !shell.current?.contains(event.target)) {
-        setActive(false);
+        setPhase("paused");
       }
     };
     const mobile = window.matchMedia("(max-width: 639px)");
     const onMobile = () => {
-      if (mobile.matches) setActive(false);
+      if (mobile.matches) setPhase("paused");
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onOutside);
@@ -59,9 +77,9 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
 
   return (
     <div ref={shell} className="hidden sm:block" data-live-preview data-active={active}>
-      <div className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0F0F10] px-4 py-3">
+      <div className="flex min-h-20 items-center justify-between gap-3 border-t border-white/10 bg-[#0F0F10] px-4 py-3">
         <p id={`${id}-help`} className="text-xs leading-5 text-[#C9C9C3]" aria-live="polite">
-          {active ? "Preview active. Exit preview to resume page scrolling." : "Preview paused. Scroll the page or choose to explore."}
+          {messages[phase]}
         </p>
         {active ? (
           <button
@@ -74,25 +92,11 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
           >
             Exit Preview
           </button>
-        ) : null}
-      </div>
-      <div className="browser-stage relative h-[400px] overflow-hidden border-t border-white/[0.03] lg:h-[500px]">
-        <iframe
-          id={id}
-          src={src}
-          title={`${title} website preview`}
-          loading="lazy"
-          sandbox="allow-scripts allow-forms allow-same-origin"
-          inert={!active}
-          tabIndex={active ? 0 : -1}
-          aria-describedby={`${id}-help`}
-          className={`block h-full w-full border-0 bg-white ${active ? "" : "pointer-events-none"}`}
-        />
-        <div className={`absolute inset-0 flex items-center justify-center bg-black/20 ${active ? "hidden" : ""}`}>
+        ) : (
           <button
             ref={activate}
             type="button"
-            onClick={() => setActive(true)}
+            onClick={() => setPhase("loading")}
             className={buttonStyle}
             aria-label={`Explore Live Preview: ${title}`}
             aria-controls={id}
@@ -100,7 +104,24 @@ export function LivePortfolioPreview({ src, title }: { src: string; title: strin
           >
             Explore Live Preview
           </button>
-        </div>
+        )}
+      </div>
+      <div className="browser-stage relative aspect-[9/5] overflow-hidden border-t border-white/[0.03]" aria-busy={phase === "loading"}>
+        <div hidden={interactive}>{children}</div>
+        {/* Cross-origin load events cannot prove success. Keep the direct link
+            and parent-side exit available even for browser-blocked frames. */}
+        <iframe
+          key={active ? "live" : "paused"}
+          id={id}
+          src={active ? src : undefined}
+          title={`${title} website preview`}
+          onLoad={active ? () => setPhase(current => current === "loading" ? "open" : current) : undefined}
+          sandbox="allow-scripts allow-forms allow-same-origin"
+          inert={!interactive}
+          tabIndex={interactive ? 0 : -1}
+          aria-describedby={`${id}-help`}
+          className={`absolute inset-0 h-full w-full border-0 bg-white ${interactive ? "" : "invisible pointer-events-none"}`}
+        />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { StudyLink } from "@/components/site/CaseStudyNavigation";
 import { getCaseStudyHref } from "@/lib/case-studies";
 import { LivePortfolioPreview } from "@/components/site/LivePortfolioPreview";
 import { MotionAnchor, MotionCard, MotionStagger } from "@/components/site/Motion";
@@ -7,12 +7,12 @@ import type { PortfolioProject } from "@/lib/site-content";
 
 export function PortfolioGrid({
   projects,
-  headingLevel = "h3",
+  source = "selected",
 }: {
   projects: readonly PortfolioProject[];
-  headingLevel?: "h2" | "h3";
+  source?: "projects" | "selected";
 }) {
-  const Heading = headingLevel;
+  const Heading = source === "projects" ? "h2" : "h3";
 
   return (
     <MotionStagger
@@ -61,7 +61,15 @@ export function PortfolioGrid({
                 </div>
               </div>
               <MobilePortfolioFallback project={project} />
-              <LivePortfolioPreview src={getProjectPreviewHref(project)} title={project.title} />
+              <LivePortfolioPreview src={getProjectPreviewHref(project)} title={project.title}>
+                <Image
+                  src={`/portfolio/${project.slug}-desktop.webp`}
+                  alt={`${project.title} desktop website preview`}
+                  fill
+                  sizes={project.featured ? "(min-width: 1280px) 1152px, 95vw" : "(min-width: 1024px) 540px, 95vw"}
+                  className="object-cover object-top"
+                />
+              </LivePortfolioPreview>
               <div className="relative hidden overflow-hidden rounded-b-[inherit] items-center justify-between gap-3 border-t border-white/10 bg-[#0F0F10] px-4 py-3 sm:flex">
                 <p className="text-xs leading-5 text-[#8F8F89]">
                   Preview unavailable? View the live site.
@@ -99,7 +107,7 @@ export function PortfolioGrid({
                 </span>
               ))}
             </div>
-            <PortfolioActions project={project} />
+            <PortfolioActions project={project} source={source} />
           </div>
         </MotionCard>
       ))}
@@ -107,19 +115,20 @@ export function PortfolioGrid({
   );
 }
 
-function PortfolioActions({ project }: { project: PortfolioProject }) {
+function PortfolioActions({ project, source }: { project: PortfolioProject; source: "projects" | "selected" }) {
   const caseStudyHref = getCaseStudyHref(project.slug);
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2.5">
       {caseStudyHref && (
-        <Link
+        <StudyLink
+          source={source}
           href={caseStudyHref}
           aria-label={`View Case Study: ${project.title}`}
           className="interactive-button inline-flex min-h-11 items-center justify-center rounded-full bg-[#E6B8A2] px-4 py-2 text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8]"
         >
           View Case Study
-        </Link>
+        </StudyLink>
       )}
       <MotionAnchor
         href={project.href}

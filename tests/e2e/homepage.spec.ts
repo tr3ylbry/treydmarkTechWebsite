@@ -19,7 +19,7 @@ test("centers decorative list markers against wrapped text", async ({ page }) =>
         const marker = item.firstElementChild?.getBoundingClientRect();
         const text = item.lastElementChild?.getBoundingClientRect();
 
-        if (!marker || !text) {
+        if (item.childElementCount < 2 || !marker || !text) {
           throw new Error("Missing marker or text.");
         }
 

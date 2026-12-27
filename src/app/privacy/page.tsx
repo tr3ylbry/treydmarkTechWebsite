@@ -63,7 +63,7 @@ export default function PrivacyPage() {
             </section>
             <section id="previews" className="scroll-mt-28 space-y-4">
               <h2 className="text-2xl font-semibold leading-tight text-[#F5F5F2]">Portfolio previews and other websites</h2>
-              <p>Some project previews load a separate website inside ours. Even before you interact with a preview, your browser may connect to that site, share your IP address and browser information, and receive cookies. Declining our analytics does not control those connections.</p>
+              <p>Portfolio cards show screenshots hosted on this site. Choosing Explore Live Preview loads a separate website inside ours. Your browser then connects to that site, shares your IP address and browser information, and may receive cookies. Declining our analytics does not control those connections.</p>
               <p>Other websites, including client sites, have their own privacy practices. Separately hosted demonstrations may also handle data differently. Our Google Analytics setup does not measure activity inside those previews, on client websites or in Treydmark Labs.</p>
             </section>
             <section id="sharing" className="scroll-mt-28 space-y-4">

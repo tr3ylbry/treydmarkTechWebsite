@@ -86,6 +86,19 @@ for (const slug of ["website-redesign", "inquiry-and-booking"]) {
     const main = page.getByRole("main");
     const calls = main.locator('a[href="/#intro-call"]');
     await page.goto("/services/" + slug);
+    const card = "/portfolio/" + slug + "-share.jpg";
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      await expect(page.locator(selector)).toHaveAttribute("content", "https://www.treydmarktech.com" + card);
+    }
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /desktop and mobile/);
+    const size = await page.evaluate(async path => {
+      const image = new Image();
+      image.src = path;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, card);
+    expect(size).toEqual([1200, 630]);
     await expect(calls).toHaveCount(2);
     const study = main.locator('a[href^="/projects/"]');
     const redesign = slug === "website-redesign";

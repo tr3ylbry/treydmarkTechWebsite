@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CaseStudyHomepageComparison } from "@/components/site/CaseStudyHomepageComparison";
+import { StudyLink, StudyReturn } from "@/components/site/CaseStudyNavigation";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { caseStudies, getCaseStudy, type CaseStudyImage } from "@/lib/case-studies";
@@ -72,11 +73,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <main id="main-content" className="mx-auto w-full max-w-7xl px-5 pb-16 pt-28 sm:px-8 sm:pb-24 sm:pt-32 lg:px-10">
         <article aria-labelledby="case-study-title">
           <div className="pb-8 sm:pb-11">
-            <nav aria-label="Breadcrumb">
-              <Link href="/projects" className={textLink}>
-                <span aria-hidden="true">←</span> All Projects
-              </Link>
-            </nav>
+            <StudyReturn className={textLink} />
             <p className={`mt-5 ${eyebrow}`}>{project.title}</p>
             <h1 id="case-study-title" className="mt-3 max-w-4xl text-[clamp(2.25rem,6vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-balance">
               {content.headline}
@@ -161,9 +158,9 @@ export default async function CaseStudyPage({ params }: Props) {
             <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-0.5">
               {otherStudies.map(({ project: other, href }) => (
                 <li key={other.slug}>
-                  <Link href={href} className={textLink}>
+                  <StudyLink source="related" href={href} className={textLink}>
                     {other.title} <span aria-hidden="true">→</span>
-                  </Link>
+                  </StudyLink>
                 </li>
               ))}
             </ul>
@@ -187,6 +184,7 @@ export default async function CaseStudyPage({ params }: Props) {
               Start a Project
             </Link>
           </section>
+          <StudyReturn bottom className={textLink} />
         </div>
       </main>
       <Footer />
