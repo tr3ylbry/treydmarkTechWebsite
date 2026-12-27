@@ -47,6 +47,18 @@ test("production loader waits for permission; withdrawal deletes only GA cookies
   await expect(decline).toBeFocused();
   await page.getByRole("button", { name: "Allow analytics" }).press("Enter");
   await expect.poll(() => scripts).toEqual(["https://www.googletagmanager.com/gtag/js?id=" + measurementId]);
+  const queue = await page.evaluate(() =>
+    (window as Window & {dataLayer?: IArguments[]}).dataLayer?.map(item => Array.from(item))
+  );
+  expect(queue?.slice(0, 3).map(item => item[0])).toEqual(["consent", "set", "js"]);
+  expect(queue?.[1][1]).toMatchObject({
+    page_location: studioOrigin + "/", page_referrer: "", send_page_view: false,
+    cookie_domain: "none", allow_google_signals: false, allow_ad_personalization_signals: false,
+  });
+  await page.context().addCookies([
+    { name: "_ga", value: "old", domain: ".treydmarktech.com", path: "/" },
+    { name: "_ga_" + measurementId.slice(2), value: "old", domain: ".treydmarktech.com", path: "/" },
+  ]);
   await page.evaluate(() => {
     document.cookie = "_ga=synthetic; Path=/";
     document.cookie = "unrelated=test; Path=/";

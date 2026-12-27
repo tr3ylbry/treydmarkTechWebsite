@@ -87,7 +87,10 @@ export function stopMeasurement(revoke: boolean) {
     for (const cookie of document.cookie.split(";")) {
       const name = cookie.split("=")[0].trim();
       if (name === "_ga" || name === "_ga_" + measurementId.slice(2)) {
-        document.cookie = name + "=; Max-Age=0; Path=/; SameSite=Lax";
+        const expired = name + "=; Max-Age=0; Path=/; SameSite=Lax";
+        document.cookie = expired;
+        // Also revoke parent-domain cookies set by the tag's original startup defaults.
+        if (location.origin === studioOrigin) document.cookie = expired + "; Domain=treydmarktech.com";
       }
     }
   } catch {
@@ -142,11 +145,14 @@ export function measurePage(path: string, fixture: boolean) {
     tag("consent", "default", {
       analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
     });
-    tag("js", new Date());
-    tag("config", measurementId, {
+    const settings = {
       ...locationFields, send_page_view: false, cookie_domain: "none", cookie_path: "/",
       allow_google_signals: false, allow_ad_personalization_signals: false,
-    });
+    };
+    // Google's tag can initialize a destination on "js", before "config" runs.
+    tag("set", settings);
+    tag("js", new Date());
+    tag("config", measurementId, settings);
     if (disabled()) return;
     if (!fixture) {
       const script = document.createElement("script");
