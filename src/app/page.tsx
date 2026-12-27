@@ -24,7 +24,15 @@ import {
 
 // Keep the homepage canonical page-scoped so child routes cannot inherit it.
 export const metadata: Metadata = {
+  title: "Tucson Web Design & Development | Treydmark Tech",
+  description: "Custom websites, redesigns and ongoing care for small businesses in Tucson and beyond. See real projects, compare starting prices or request a short call with Trey.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "Tucson Web Design & Development | Treydmark Tech",
+    description: "Explore recent client websites, redesigns and ongoing care from an independent Tucson web studio.",
+    type: "website", siteName: "Treydmark Tech", url: "/",
+    images: [{ url: "/portfolio/case-studies/luxe-home-after-desktop.webp", width: 1440, height: 900, alt: "Luxe Realty Photography website by Treydmark Tech" }],
+  },
 };
 
 export default function Home() {
@@ -32,6 +40,11 @@ export default function Home() {
     <div id="top" className="min-h-[100svh] bg-[#0B0B0C] text-[#F5F5F2]">
       <Header />
       <main>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org", "@type": "Organization",
+          name: "Treydmark LLC", url: "https://www.treydmarktech.com",
+          brand: { "@type": "Brand", name: "Treydmark Tech" },
+        }) }} />
         <HeroSection />
         <PortfolioPreview />
         <AboutSection />
@@ -51,17 +64,17 @@ function HeroSection() {
       <div className="site-grid absolute inset-0 -z-20 opacity-70" />
       <div className="absolute left-1/2 top-16 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#E6B8A2]/12 blur-3xl sm:h-96 sm:w-96" />
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:px-10 lg:pb-28">
-        <MotionReveal>
+        <div>
           <p className="mb-5 inline-flex rounded-full border border-[#E6B8A2]/25 bg-[#E6B8A2]/8 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-[#E6B8A2]">
-            MODERN DIGITAL STRATEGY
+            Tucson, Arizona · Web design studio
           </p>
           <h1 className="max-w-4xl text-[2.75rem] font-semibold leading-[1.04] text-[#F5F5F2] sm:text-6xl sm:leading-[1.02] lg:text-7xl lg:leading-[0.99]">
             Intentionally crafted websites for businesses ready to grow.
           </h1>
           <p className="mt-7 max-w-[40rem] text-lg leading-8 text-[#C9C9C3] sm:text-xl sm:leading-9">
-            Treydmark Tech helps small and medium-sized businesses build sharper
-            websites, stronger branding, and a cleaner digital presence designed
-            to turn visitors into real inquiries.
+            Custom web design and development for small businesses in Tucson
+            and beyond. From a first website to a full redesign, I help people
+            understand what you offer and get in touch.
           </p>
           <div className="mt-9 flex flex-col gap-4 sm:flex-row">
             <MotionAnchor
@@ -77,7 +90,7 @@ function HeroSection() {
               View Work
             </MotionAnchor>
           </div>
-        </MotionReveal>
+        </div>
         <HeroVisual />
       </div>
     </section>
@@ -86,65 +99,28 @@ function HeroSection() {
 
 function HeroVisual() {
   return (
-    <MotionReveal delay={0.1} className="relative mx-auto w-full max-w-xl">
-      <div className="absolute -inset-3 rounded-lg bg-[#E6B8A2]/8 blur-3xl sm:-inset-6" />
-      <div className="relative overflow-hidden rounded-lg border border-white/12 bg-[#111113]/92 p-4 shadow-2xl shadow-black/50">
-        <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex gap-2">
-            <span className="size-2.5 rounded-full bg-[#E6B8A2]" />
-            <span className="size-2.5 rounded-full bg-white/20" />
-            <span className="size-2.5 rounded-full bg-white/12" />
-          </div>
-          <span className="font-mono text-xs text-[#A1A1AA]">
-            treydmark.tech/build
-          </span>
+    <div className="relative mx-auto w-full max-w-xl">
+      <Link href="/projects/luxe-realty-photography" className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#E6B8A2]">
+        <div className="relative pb-[9%] pr-[8%]">
+          <Image
+            src="/portfolio/case-studies/luxe-home-after-desktop.webp"
+            alt="Luxe Realty Photography’s redesigned homepage"
+            width={1440} height={900} sizes="(min-width: 640px) 530px, 85vw"
+            preload
+            className="w-full rounded-lg border border-white/15 shadow-2xl"
+          />
+          <Image
+            src="/portfolio/case-studies/luxe-home-after-mobile.webp"
+            alt="" width={390} height={844} sizes="(min-width: 640px) 124px, 20vw"
+            className="absolute bottom-0 right-0 w-[22%] rounded-xl border-4 border-[#28282A] shadow-2xl"
+          />
         </div>
-        <div className="grid gap-4 sm:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-lg border border-white/10 bg-[#0B0B0C] p-5">
-            <div className="h-3 w-24 rounded-full bg-[#E6B8A2]/70" />
-            <div className="mt-6 space-y-3">
-              <div className="h-4 w-full rounded-full bg-white/80" />
-              <div className="h-4 w-4/5 rounded-full bg-white/55" />
-              <div className="h-4 w-2/3 rounded-full bg-white/25" />
-            </div>
-            <div className="mt-7 grid grid-cols-2 gap-3">
-              <div className="rounded-md border border-[#E6B8A2]/20 bg-[#E6B8A2]/10 p-3">
-                <p className="font-mono text-xl text-[#F5F5F2]">Clear</p>
-                <p className="mt-1 text-xs text-[#A1A1AA]">Inquiry path</p>
-              </div>
-              <div className="rounded-md border border-white/10 bg-white/[0.03] p-3">
-                <p className="font-mono text-xl text-[#F5F5F2]">Modular</p>
-                <p className="mt-1 text-xs text-[#A1A1AA]">Page structure</p>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-4">
-            <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.16em] text-[#A1A1AA]">
-                SEO foundation
-              </p>
-              <div className="mt-4 space-y-2">
-                <div className="h-2 rounded-full bg-[#E6B8A2]/80" />
-                <div className="h-2 w-5/6 rounded-full bg-white/25" />
-                <div className="h-2 w-2/3 rounded-full bg-white/14" />
-              </div>
-            </div>
-            <div className="relative h-44 overflow-hidden rounded-lg border border-white/10 bg-[#0B0B0C]">
-              <div className="hero-line absolute left-0 top-1/3 h-px w-full bg-gradient-to-r from-transparent via-[#E6B8A2] to-transparent" />
-              <div className="hero-line absolute left-0 top-2/3 h-px w-full bg-gradient-to-r from-transparent via-white/35 to-transparent [animation-delay:1.2s]" />
-              <div className="absolute bottom-4 left-4 right-4 rounded-md border border-white/10 bg-white/[0.04] p-3">
-                <p className="text-sm font-medium text-[#F5F5F2]">
-                  Brand refresh in progress
-                </p>
-                <p className="mt-1 text-xs text-[#A1A1AA]">
-                  Cleaner hierarchy, sharper offer, faster path to contact.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-sm">
+          <span>Luxe Realty Photography</span>
+          <span className="text-[#E6B8A2] group-hover:underline">See the redesign <span aria-hidden="true">→</span></span>
         </div>
-      </div>
-    </MotionReveal>
+      </Link>
+    </div>
   );
 }
 
@@ -154,12 +130,12 @@ function ServicesPreview() {
       id="services"
       className="section-soft-transition section-vertical-texture pt-24 pb-28 sm:pt-28 sm:pb-32 lg:pt-36 lg:pb-40"
       eyebrow="Services"
-      title="Practical web systems built for real business needs."
-      copy="Websites, booking flows, ecommerce, and internal tools shaped around how the business actually operates."
+      title="Website design, development and support."
+      copy="Start with what customers need to do. Choose the services that make that easier."
     >
-      <MotionStagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {servicePreviews.map((service, index) => (
-          <MotionCard
+          <article
             key={service.title}
             className="interactive-card group flex h-full flex-col rounded-lg border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] sm:p-6"
           >
@@ -189,9 +165,14 @@ function ServicesPreview() {
                 </li>
               ))}
             </ul>
-          </MotionCard>
+            {service.href && (
+              <Link href={service.href} className="mt-auto block pt-5 text-sm text-[#E6B8A2] underline underline-offset-4">
+                {service.linkText}
+              </Link>
+            )}
+          </article>
         ))}
-      </MotionStagger>
+      </div>
     </Section>
   );
 }
@@ -436,8 +417,8 @@ function AboutSection() {
       id="about"
       className="section-soft-transition section-vertical-texture py-20 lg:py-32"
       eyebrow="About"
-      title="Founder-led work. Product-level standards."
-      copy="Treydmark Tech is a founder-led web and software studio combining engineering experience, design judgment, and practical business thinking."
+      title="Work directly with your developer."
+      copy="I run Treydmark Tech from Tucson and work with businesses locally and remotely."
     >
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="self-start rounded-lg border border-white/10 bg-[#101011] p-6">
@@ -457,10 +438,10 @@ function AboutSection() {
             I&apos;m Trey, the founder of Treydmark Tech.
           </h3>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
-            I build websites and digital tools that communicate clearly, perform
-            reliably, and remain maintainable as the business evolves. My
-            background in software engineering and product development helps me
-            consider both the visible experience and the systems behind it.
+            I start with a simple question: what should a customer be able to
+            do on your site? For a tennis academy, that might mean finding the
+            right program and asking about a lesson. For a photographer, it
+            might mean choosing the right market before booking.
           </p>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
             I’ve worked across enterprise and product environments building APIs,
@@ -561,8 +542,9 @@ function ContactSection() {
             Let’s talk about what needs to change.
           </h2>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
-            Share where the site stands, what is not working, and what the next
-            version needs to accomplish.
+            Have a project in mind? Send the details below. If you’re still
+            weighing options, request a 15-minute call. No budget or project
+            brief needed for an introduction.
           </p>
         </MotionReveal>
         <ContactForm />

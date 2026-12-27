@@ -10,6 +10,8 @@ const siteUrl = "https://www.treydmarktech.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl },
+    { url: `${siteUrl}/services/website-redesign` },
+    { url: `${siteUrl}/services/inquiry-and-booking` },
     { url: `${siteUrl}/projects` },
     { url: `${siteUrl}/faq` },
     { url: `${siteUrl}/privacy` },

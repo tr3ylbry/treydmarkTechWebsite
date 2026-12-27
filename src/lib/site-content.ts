@@ -17,22 +17,24 @@ export const trustPoints = [
 export const servicePreviews = [
   {
     title: "Business Websites",
+    href: "/services/website-redesign",
+    linkText: "Explore redesigns and migrations",
     description:
       "Focused marketing sites that present the offer and guide visitors toward the next step.",
     features: [
-      "Responsive Page Systems",
-      "Conversion-Focused Structure",
-      "SEO-Conscious Foundations",
+      "Custom responsive design",
+      "Redesigns and migrations",
     ],
   },
   {
     title: "Booking & Lead Capture",
+    href: "/services/inquiry-and-booking",
+    linkText: "Compare inquiry and booking options",
     description:
-      "Connected paths from initial interest to a booked conversation.",
+      "Help visitors request a quote, ask a question or book a service.",
     features: [
-      "Multi-Step Inquiry Forms",
-      "Scheduling Integrations",
-      "Lead Routing & Follow-Up",
+      "Inquiry forms and routing",
+      "Scheduling integrations",
     ],
   },
   {

@@ -78,9 +78,10 @@ export function createInquiryHandler(dependencies: Dependencies) {
       const fromMailbox = config.from?.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] ?? config.from;
       if (!config.configured || !config.to || !config.from || /[\x00-\x1f\x7f]/.test(config.from) || !isMailbox(config.to) || !fromMailbox || !isMailbox(fromMailbox)) return reply(503, { error: genericError });
       const flagged = isPossibleSolicitation(parsed.payload.message);
-      const subject = flagged
-        ? "[Possible Solicitation] New Treydmark Tech inquiry"
+      const label = parsed.payload.kind === "introduction"
+        ? "Treydmark Tech: 15-minute introduction request"
         : "New Treydmark Tech inquiry";
+      const subject = flagged ? `[Possible Solicitation] ${label}` : label;
       const result = await dependencies.send({ from: config.from, to: [config.to], subject, replyTo: parsed.payload.email, html: getInquiryEmailHtml(parsed.payload), text: getInquiryEmailText(parsed.payload) });
       if (!result || typeof result !== "object") return reply(502, { error: uncertainError });
       const response = result as { error?: unknown; data?: { id?: unknown } };

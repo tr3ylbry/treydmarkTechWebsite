@@ -49,9 +49,12 @@ test('inactive preview permits page scrolling and outside interaction resets it'
   test.skip(testInfo.project.name === 'mobile', 'Static mobile fallback');
   const preview = page.locator('[data-live-preview]').first();
   await preview.scrollIntoViewIfNeeded();
-  const bounds = await preview.locator('iframe').boundingBox();
-  if (!bounds) throw new Error('Missing preview');
-  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  // Wait for the lazy local fixture and a stable, actionable overlay. Raw
+  // frame coordinates can move during the initial WebKit layout.
+  await expect(preview.frameLocator('iframe').getByText('Fixture control')).toBeAttached();
+  await preview.getByRole('button', { name: /Explore/ }).hover();
+  await expect(preview.locator("iframe")).toHaveCSS("pointer-events", "none");
+  await expect(preview.locator(".browser-stage")).toBeInViewport();
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 150);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
