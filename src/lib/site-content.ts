@@ -1,3 +1,5 @@
+export const studioEmail = "info@treydmarktech.com";
+
 export const navItems = [
   { label: "Work", href: "/projects" },
   { label: "About", href: "/#about" },

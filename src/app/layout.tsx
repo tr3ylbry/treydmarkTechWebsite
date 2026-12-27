@@ -60,7 +60,11 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {children}
         {(enabled || fixture) && (
-          <StudioAnalytics fixture={fixture} paths={["/", "/projects", "/faq", ...caseStudies.map(study => study.href)]} />
+          <StudioAnalytics fixture={fixture} paths={[
+            "/", "/projects", "/faq",
+            "/services/website-redesign", "/services/inquiry-and-booking",
+            ...caseStudies.map(study => study.href),
+          ]} />
         )}
       </body>
     </html>

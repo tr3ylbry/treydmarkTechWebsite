@@ -82,7 +82,7 @@ export default async function Service({ params }: Props) {
               {service.heading}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[#C9C9C3]">{service.lead}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div data-service-actions className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/#intro-call" className="interactive-button inline-flex min-h-12 items-center justify-center rounded-full bg-[#E6B8A2] px-5 py-3 text-center text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8]">
                 Request a 15-Minute Call
               </Link>

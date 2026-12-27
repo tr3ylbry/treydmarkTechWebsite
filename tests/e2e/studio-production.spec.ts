@@ -85,6 +85,58 @@ test("production loader waits for permission; withdrawal deletes only GA cookies
   expect(await page.evaluate(() => document.cookie)).toBe("unrelated=test");
 });
 
+for (const path of ["/services/website-redesign", "/services/inquiry-and-booking"]) {
+  test(path + " counts only consented service interest, never a lead", async ({ page, baseURL }) => {
+    const scripts = await offline(page, baseURL!);
+    await page.setViewportSize({ width: 390, height: 750 });
+    await page.goto(studioOrigin + path + "?private=test#sensitive");
+    const decline = page.getByRole("button", { name: "Decline" });
+    await expect(decline).toBeVisible();
+    const actions = page.locator("[data-service-actions]");
+    await expect.poll(() => actions.evaluate(el => el.getBoundingClientRect().bottom <=
+      document.querySelector(".studio-notice")!.getBoundingClientRect().top)).toBe(true);
+    await decline.click();
+    await page.getByRole("button", { name: /Change preference/ }).click();
+    expect(scripts).toEqual([]);
+    expect(await commands(page)).toBe("[]");
+    await page.getByRole("button", { name: "Allow analytics" }).click();
+    await expect.poll(() => scripts.length).toBe(1);
+    const destination = path.endsWith("redesign") ? "#contact" : "#intro-call";
+    await actions.locator('a[href="/' + destination + '"]').click();
+    await expect(page).toHaveURL(studioOrigin + "/" + destination);
+    const events = () => page.evaluate(() =>
+      (window as Window & { dataLayer?: IArguments[] }).dataLayer?.filter(c => c[0] === "event")
+        .map(c => [c[1], c[2].page_location]));
+    const expected = [
+      ["page_view", studioOrigin + path],
+      ["inquiry_cta_click", studioOrigin + path],
+      ["page_view", studioOrigin + "/"],
+    ];
+    await expect.poll(events).toEqual(expected);
+    expect(await commands(page)).not.toMatch(/private|sensitive|generate_lead/);
+    await page.getByRole("button", { name: /Change preference/ }).click();
+    await decline.click();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: /Change preference/ })).toContainText("off");
+    expect(await events()).toEqual(expected);
+  });
+}
+
+test("service pages respect Global Privacy Control even after a saved grant", async ({ page, baseURL }) => {
+  const scripts = await offline(page, baseURL!);
+  await page.addInitScript(() => {
+    localStorage.setItem("studio.analytics.v1", "yes");
+    Object.defineProperty(navigator, "globalPrivacyControl", { value: true });
+  });
+  for (const slug of ["website-redesign", "inquiry-and-booking"]) {
+    await page.goto(studioOrigin + "/services/" + slug);
+    await page.locator('[data-service-actions] a[href="/#contact"]').click();
+    await expect(page).toHaveURL(studioOrigin + "/#contact");
+    expect(await commands(page)).toBe("[]");
+    expect(scripts).toEqual([]);
+  }
+});
+
 test("the policy stays outside measurement even after opt-in", async ({ page, baseURL }) => {
   const scripts = await offline(page, baseURL!);
   await page.goto(studioOrigin);

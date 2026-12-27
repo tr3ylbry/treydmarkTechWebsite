@@ -39,9 +39,11 @@ test("switching preserves the full draft; an intro is a request, not a booking",
   await expect(form.locator("[aria-invalid=true]")).toHaveCount(0);
   await submit.click();
   await expect(form.getByRole("alert")).toBeFocused();
+  await expect(form.getByRole("link", {name:"info@treydmarktech.com"})).toHaveAttribute("href","mailto:info@treydmarktech.com");
   await expect(form.locator("#email")).toHaveValue("visitor@example.test");
   await submit.click();
   await expect(form.getByRole("status")).toContainText("No appointment has been booked");
+  await expect(form.locator('a[href^="mailto:"]')).toHaveCount(0);
   expect(leads).toBe(1);
   expect(attempts).toBe(2);
   await expect(form.locator("#email")).toHaveValue("");
