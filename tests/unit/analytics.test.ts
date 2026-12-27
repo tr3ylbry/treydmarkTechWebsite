@@ -25,6 +25,9 @@ test("no identifiers, malformed, GPC, preview and client origins stay out of the
   assert.equal(linkEvent("mailto:visitor@example.test"), "email_click");
   assert.equal(linkEvent("tel:+12025550100"), "phone_click");
   assert.equal(linkEvent("/#contact"), "inquiry_cta_click");
+  assert.equal(linkEvent("#intro-call"), "inquiry_cta_click");
+  assert.equal(linkEvent("/#intro-call"), "inquiry_cta_click");
+  assert.equal(linkEvent("https://example.test/#intro-call"), undefined);
 });
 
 test("real acceptance path sends only minimal GA4 data; spam, uncertain delivery and replay are excluded", async () => {

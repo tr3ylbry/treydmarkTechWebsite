@@ -60,32 +60,31 @@ export default function Home() {
 
 function HeroSection() {
   return (
-    <section className="relative isolate overflow-hidden pt-32 sm:pt-36 lg:pt-40">
+    <section className="relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-40">
       <div className="site-grid absolute inset-0 -z-20 opacity-70" />
       <div className="absolute left-1/2 top-16 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-[#E6B8A2]/12 blur-3xl sm:h-96 sm:w-96" />
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:px-10 lg:pb-28">
-        <div>
-          <p className="mb-5 inline-flex rounded-full border border-[#E6B8A2]/25 bg-[#E6B8A2]/8 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-[#E6B8A2]">
-            Tucson, Arizona · Web design studio
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 pb-14 sm:gap-12 sm:px-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-10 lg:pb-28">
+        <div className="min-w-0">
+          <p className="mb-4 inline-flex rounded-full border border-[#E6B8A2]/25 bg-[#E6B8A2]/8 px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#E6B8A2] sm:mb-5 sm:tracking-[0.18em]">
+            Tucson · Web Design Studio
           </p>
-          <h1 className="max-w-4xl text-[2.75rem] font-semibold leading-[1.04] text-[#F5F5F2] sm:text-6xl sm:leading-[1.02] lg:text-7xl lg:leading-[0.99]">
-            Intentionally crafted websites for businesses ready to grow.
+          <h1 className="max-w-4xl text-[clamp(2.25rem,10.5vw,3.5rem)] font-semibold leading-[1.04] text-balance text-[#F5F5F2] sm:text-6xl sm:leading-[1.02] lg:text-[clamp(3.25rem,5.1vw,4.125rem)] lg:tracking-[-0.015em]">
+            Custom websites, built directly with Trey.
           </h1>
-          <p className="mt-7 max-w-[40rem] text-lg leading-8 text-[#C9C9C3] sm:text-xl sm:leading-9">
-            Custom web design and development for small businesses in Tucson
-            and beyond. From a first website to a full redesign, I help people
-            understand what you offer and get in touch.
+          <p className="mt-5 max-w-[32rem] text-base leading-7 text-[#C9C9C3] sm:mt-7 sm:text-xl sm:leading-8">
+            I design and build websites for small businesses in Tucson and beyond.
+            I help your customers choose a service, request a quote or book a visit.
           </p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
             <MotionAnchor
-              href="#contact"
-              className="interactive-button inline-flex items-center justify-center rounded-full bg-[#E6B8A2] px-6 py-4 text-sm font-semibold text-[#0B0B0C] shadow-[0_0_34px_rgba(230,184,162,0.2)] hover:bg-[#F1C8B8]"
+              href="#intro-call"
+              className="interactive-button inline-flex min-h-12 items-center justify-center rounded-full bg-[#E6B8A2] px-4 py-3 text-center text-sm font-semibold text-[#0B0B0C] shadow-[0_0_34px_rgba(230,184,162,0.2)] hover:bg-[#F1C8B8] max-[370px]:w-full sm:px-6 sm:py-4"
             >
-              Start a Project
+              Request a 15-Minute Call
             </MotionAnchor>
             <MotionAnchor
               href="#work"
-              className="interactive-button secondary-cta inline-flex items-center justify-center rounded-full border border-white/14 px-6 py-4 text-sm font-semibold text-[#F5F5F2] hover:bg-white/[0.04]"
+              className="interactive-button secondary-cta inline-flex min-h-12 items-center justify-center rounded-full border border-white/14 px-4 py-3 text-sm font-semibold text-[#F5F5F2] hover:bg-white/[0.04] max-[370px]:w-full sm:px-6 sm:py-4"
             >
               View Work
             </MotionAnchor>

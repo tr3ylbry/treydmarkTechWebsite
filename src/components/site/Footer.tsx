@@ -1,6 +1,7 @@
 import { labsEnabled } from "@/lib/labs";
 import Link from "next/link";
 import { navItems } from "@/lib/site-content";
+import { NavigationLink } from "./NavigationLink";
 
 export function Footer() {
   return (
@@ -17,9 +18,9 @@ export function Footer() {
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-[#A1A1AA]">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-[#F5F5F2]">
+            <NavigationLink key={item.href} href={item.href} className="hover:text-[#F5F5F2]">
               {item.label}
-            </Link>
+            </NavigationLink>
           ))}
           <Link href="/faq" className="hover:text-[#F5F5F2]">
             FAQ

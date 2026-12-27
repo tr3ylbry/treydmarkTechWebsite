@@ -6,6 +6,7 @@ import {
   FormEvent,
   KeyboardEvent,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -38,6 +39,27 @@ export function ContactForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [websiteValue, setWebsiteValue] = useState("");
   const [resetToken, setResetToken] = useState(0);
+
+  function selectInquiry(short: boolean) {
+    if (submitting.current || short === intro) return;
+    touched.current.clear();
+    setFieldErrors({});
+    setSubmitError(null);
+    setSubmitSuccess(null);
+    setIntro(short);
+  }
+
+  // A fragment identifies the requested form without putting any answers in the URL.
+  const followFragment = useEffectEvent(() => {
+    if (location.hash === "#intro-call") selectInquiry(true);
+    if (location.hash === "#contact") selectInquiry(false);
+  });
+
+  useEffect(() => {
+    followFragment();
+    window.addEventListener("hashchange", followFragment);
+    return () => window.removeEventListener("hashchange", followFragment);
+  }, []);
 
   function clearFieldError(field: InquiryField) {
     setSubmitSuccess(null);
@@ -150,6 +172,7 @@ export function ContactForm() {
 
   return (
     <form
+      id="intro-call"
       method="post"
       onSubmit={handleSubmit}
       onBlur={event => validateText(event.currentTarget, event.target, true)}
@@ -159,7 +182,7 @@ export function ContactForm() {
       }}
       noValidate
       aria-busy={isSubmitting}
-      className="rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
+      className="min-w-0 scroll-mt-28 rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
     >
       <noscript>Please enable JavaScript to send an inquiry.</noscript>
       <fieldset disabled={!hydrated || isSubmitting} className="min-w-0">
@@ -170,14 +193,12 @@ export function ContactForm() {
             type="button"
             aria-pressed={short === intro}
             onClick={() => {
-              if (short === intro) return;
-              touched.current.clear();
-              setFieldErrors({});
-              setSubmitError(null);
-              setSubmitSuccess(null);
-              setIntro(short);
+              if (short === intro || submitting.current) return;
+              selectInquiry(short);
+              // Keep repeated CTA clicks and reloads consistent without jumping or adding history.
+              window.history.replaceState(null, "", short ? "#intro-call" : "#contact");
             }}
-            className="rounded-full border border-white/25 px-4 py-3 text-sm text-[#D7D7D1] aria-pressed:border-[#E6B8A2] aria-pressed:bg-[#E6B8A2]/10 aria-pressed:text-[#E6B8A2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]"
+            className="min-h-11 rounded-full border border-white/30 px-3 py-3 text-sm font-medium text-[#D7D7D1] hover:border-[#E6B8A2] aria-pressed:border-[#E6B8A2] aria-pressed:bg-[#E6B8A2] aria-pressed:font-semibold aria-pressed:text-[#0B0B0C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2] max-[375px]:w-full sm:px-4"
           >
             {short ? "15-Minute Intro Call" : "Project Inquiry"}
           </button>

@@ -53,7 +53,7 @@ test.describe("offline consent fixture", () => {
     expect(await events(page)).toEqual([]);
     await notice.getByRole("button", { name: "Allow analytics" }).click();
     await expect.poll(async () => (await events(page)).length).toBe(1);
-    await page.locator('a[href="#contact"]').click();
+    await page.locator('a[href="#intro-call"]').click();
     await page.locator('main a[href="/projects"]').first().click();
     await expect.poll(async () => (await events(page)).map(e => e[0])).toEqual(["page_view","inquiry_cta_click","page_view"]);
     expect(JSON.stringify(await events(page))).not.toContain("visitor");
