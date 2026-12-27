@@ -88,7 +88,20 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
   }
 
   return (
-    <aside ref={prompt} aria-label="Analytics cookies" className={`studio-notice ${dock ? "sticky bottom-0" : "static"} z-40 border-t border-white/15 bg-[#101011] px-5 py-3 text-sm text-zinc-200`}>
+    <aside ref={prompt} aria-label="Analytics cookies"
+      onFocus={event => {
+        const target = event.target;
+        if (target.closest("dialog") || !target.matches(":focus-visible")) return;
+        // WebKit can retain the previous scroll destination as the notice undocks.
+        requestAnimationFrame(() => {
+          if (target !== document.activeElement) return;
+          const bounds = target.getBoundingClientRect();
+          if (bounds.top < 85 || bounds.bottom > innerHeight - 4) {
+            target.scrollIntoView({ behavior: "instant", block: "center" });
+          }
+        });
+      }}
+      className={`studio-notice ${dock ? "sticky bottom-0" : "static"} z-40 border-t border-white/15 bg-[#101011] px-5 py-3 text-sm text-zinc-200`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
         <p className="min-w-0 flex-[1_1_30rem]">
           May we use Google Analytics cookies to see which pages lead to inquiries?
