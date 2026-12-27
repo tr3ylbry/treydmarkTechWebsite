@@ -110,3 +110,23 @@ test("a throwing tag and failing storage cannot override a local withdrawal", ()
   assert.match(doc.cookie, /Max-Age=0/);
   assert.equal(browser.measurePage("/", true), undefined);
 });
+
+test("unreadable and read-only opt-out flags cannot interrupt an inquiry or withdrawal", () => {
+  const dataLayer: IArguments[] = [];
+  const target = { dataLayer, dispatchEvent() {} };
+  let choice = "yes";
+  const browser = isolated("lib/studio-browser.ts", { "./analytics": analytics }, {
+    window: target, document: { cookie: "", addEventListener() {}, removeEventListener() {} }, navigator: {},
+    location: {origin: analytics.studioOrigin, pathname: "/"}, Event, URL,
+    localStorage: {getItem: () => choice, setItem: (_key: string, value: string) => { choice = value; }},
+  }) as typeof import("../../src/lib/studio-browser");
+  browser.measurePage("/", true);
+  dataLayer.at(-1)![3]("111.222");
+  dataLayer.at(-1)![3](333);
+  Object.defineProperty(target, "ga-disable-" + analytics.measurementId, {
+    get() { throw new Error("Unavailable"); },
+  });
+  assert.equal(browser.inquiryAnalyticsHeaders()[analytics.analyticsHeader], undefined);
+  browser.saveChoice("no");
+  assert.equal(choice, "no");
+});

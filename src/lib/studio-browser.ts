@@ -4,6 +4,8 @@ const preference = "studio.analytics.v1";
 const disableKey = `ga-disable-${measurementId}` as const;
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; [disableKey]?: boolean };
 let started = false;
+let tagFailed = false;
+let suspended = false;
 let lastPage = "";
 let storageFailed = false;
 let generation = 0;
@@ -38,8 +40,26 @@ export function saveChoice(choice: "yes" | "no") {
   window.dispatchEvent(new Event("studio-choice"));
 }
 
+function disabled() {
+  try {
+    return tagFailed || !!(window as AnalyticsWindow)[disableKey];
+  } catch {
+    tagFailed = true;
+    return true;
+  }
+}
+
+function suspend(value: boolean) {
+  suspended = value;
+  try {
+    (window as AnalyticsWindow)[disableKey] = value;
+  } catch {
+    tagFailed = true;
+  }
+}
+
 function tag(...args: unknown[]) {
-  if (!args.length) return;
+  if (!args.length || tagFailed) return;
   try {
     const target = window as AnalyticsWindow;
     target.dataLayer ??= [];
@@ -49,7 +69,8 @@ function tag(...args: unknown[]) {
     // Never let a broken tag interrupt withdrawal or retain a stale identity.
     generation++;
     session = undefined;
-    (window as AnalyticsWindow)[disableKey] = true;
+    tagFailed = true;
+    suspend(true);
   }
 }
 
@@ -57,9 +78,9 @@ export function stopMeasurement(revoke: boolean) {
   generation++;
   session = undefined;
   lastPage = "";
-  if (started && !(window as AnalyticsWindow)[disableKey]) {
-    (window as AnalyticsWindow)[disableKey] = true;
+  if (started && !suspended) {
     tag("consent", "update", { analytics_storage: "denied" });
+    suspend(true);
   }
   if (!revoke) return;
   try {
@@ -90,7 +111,7 @@ function refreshSession() {
 }
 
 export function inquiryAnalyticsHeaders(): Record<string, string> {
-  if (!session || (window as AnalyticsWindow)[disableKey] || !lastPage || location.pathname !== lastPage ||
+  if (!session || disabled() || !lastPage || location.pathname !== lastPage ||
       Date.now() - lastActivity >= sessionLifetime || preferenceValue() !== "yes") return {};
   return { [analyticsHeader]: session.value };
 }
@@ -106,7 +127,11 @@ function referrer() {
 
 export function measurePage(path: string, fixture: boolean) {
   if (path !== location.pathname || preferenceValue() !== "yes" || (!fixture && location.origin !== studioOrigin)) return;
-  const target = window as AnalyticsWindow;
+  if (suspended) {
+    suspend(false);
+    if (!disabled()) tag("consent", "update", { analytics_storage: "granted" });
+  }
+  if (disabled()) return;
   const locationFields = {
     page_location: studioOrigin + path,
     page_referrer: lastPage ? studioOrigin + lastPage : referrer(),
@@ -121,6 +146,7 @@ export function measurePage(path: string, fixture: boolean) {
       ...locationFields, send_page_view: false, cookie_domain: "none", cookie_path: "/",
       allow_google_signals: false, allow_ad_personalization_signals: false,
     });
+    if (disabled()) return;
     if (!fixture) {
       const script = document.createElement("script");
       script.async = true;
@@ -128,9 +154,6 @@ export function measurePage(path: string, fixture: boolean) {
       script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
       document.head.appendChild(script);
     }
-  } else if (target[disableKey]) {
-    target[disableKey] = false;
-    tag("consent", "update", { analytics_storage: "granted" });
   }
   if (path !== lastPage) {
     session = undefined;
@@ -141,7 +164,7 @@ export function measurePage(path: string, fixture: boolean) {
   }
 
   function click(event: MouseEvent) {
-    if (!(event.target instanceof Element) || location.pathname !== path || preferenceValue() !== "yes") return;
+    if (!(event.target instanceof Element) || location.pathname !== path || disabled() || preferenceValue() !== "yes") return;
     const name = linkEvent(event.target.closest("a")?.getAttribute("href") ?? "");
     if (name) {
       if (Date.now() - lastActivity >= sessionLifetime) session = undefined;

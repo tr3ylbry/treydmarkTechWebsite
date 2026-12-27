@@ -101,22 +101,25 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
         bar.scrollWidth <= bar.clientWidth;
     })).toBe(true);
   }
-  const details = page.getByRole("button", {name:"Privacy details"});
   await expect(bar).toBeInViewport();
-  await details.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(details).toBeFocused();
-  await page.keyboard.press("Tab");
-  const decline = page.getByRole("button", { name: "Decline" });
-  await expect(decline).toBeFocused();
-  await expect(decline).toBeInViewport();
-  await page.keyboard.press("Tab");
-  const allow = page.getByRole("button", { name: "Allow analytics" });
-  await expect(allow).toBeFocused();
-  await expect(allow).toBeInViewport();
-  await page.keyboard.press("Shift+Tab");
-  await expect(decline).toBeFocused();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({width, height: 844});
+    const details = page.getByRole("button", {name:"Privacy details"});
+    await details.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(details).toBeFocused();
+    await page.keyboard.press("Tab");
+    const decline = page.getByRole("button", { name: "Decline" });
+    await expect(decline).toBeFocused();
+    await expect(decline).toBeInViewport();
+    await page.keyboard.press("Tab");
+    const allow = page.getByRole("button", { name: "Allow analytics" });
+    await expect(allow).toBeFocused();
+    await expect(allow).toBeInViewport();
+    await page.keyboard.press("Shift+Tab");
+    await expect(decline).toBeFocused();
+  }
   await page.setViewportSize({width: 375, height: 600});
   await page.goto(studioOrigin + "/projects/luxe-realty-photography");
   await expect(bar).toBeVisible();
