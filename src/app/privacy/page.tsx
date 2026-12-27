@@ -1,3 +1,4 @@
+import { studioEmail } from "@/lib/site-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
@@ -89,7 +90,7 @@ export default function PrivacyPage() {
             </section>
             <section id="requests" className="scroll-mt-28 space-y-4">
               <h2 className="text-2xl font-semibold leading-tight text-[#F5F5F2]">Questions and privacy requests</h2>
-              <p>Contact Treydmark LLC at <a href="mailto:info@treydmarktech.com">info@treydmarktech.com</a> or use our <Link href="/#contact">contact form</Link>. Depending on where you live, you may have rights to access, correct, delete or obtain a copy of your information, or object to certain uses. We may need to verify your identity. Please describe your request without sending sensitive documents.</p>
+              <p>Contact Treydmark LLC at <a href={`mailto:${studioEmail}`}>{studioEmail}</a> or use our <Link href="/#contact">contact form</Link>. Depending on where you live, you may have rights to access, correct, delete or obtain a copy of your information, or object to certain uses. We may need to verify your identity. Please describe your request without sending sensitive documents.</p>
             </section>
           </article>
         </div>

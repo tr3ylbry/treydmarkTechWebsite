@@ -201,12 +201,31 @@ for (const failure of [{ status: 429, body: { error: 'Too many attempts. Please 
     await expect(alert).not.toBeEmpty();
     await expect(alert).toBeFocused();
     await expect(alert).not.toContainText('private');
+    const fallback = page.locator('#contact form a[href^="mailto:"]');
+    await expect(fallback).toHaveAttribute('href', 'mailto:info@treydmarktech.com');
+    await expect(fallback).toHaveText('info@treydmarktech.com');
+    await fallback.focus();
+    await expect(fallback).toBeFocused();
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Synthetic Visitor');
     await expect(page.getByRole('combobox', { name: 'Budget Range' })).toContainText('Not sure yet');
     await expect(page.getByRole('button', { name: 'Send Inquiry' })).toBeEnabled();
     await expect(page.locator('#contact form')).toHaveAttribute('aria-busy', 'false');
   });
 }
+
+test('network loss retains the draft and exposes a usable email link without form data', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.route('**/api/inquiry', route => route.abort());
+  await fillInquiry(page);
+  const form = page.locator('#contact form');
+  await form.getByRole('button', { name: 'Send Inquiry' }).click();
+  await expect(form.getByRole('alert')).toContainText('could not confirm');
+  await expect(form.locator('#message')).toHaveValue('Please help us improve our business website.');
+  const link = form.getByRole('link', { name: 'info@treydmarktech.com' });
+  await expect(link).toHaveAttribute('href', 'mailto:info@treydmarktech.com');
+  await expect(link).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 
 test('actual Next route rejects foreign origins and invalid shapes before delivery', async ({ request, baseURL }) => {
   const foreign = await request.post('/api/inquiry', { headers: { origin: 'https://foreign.test' }, data: {} });

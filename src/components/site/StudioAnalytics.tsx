@@ -46,7 +46,7 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
   useEffect(() => {
     const bar = prompt.current;
     if (!showPrompt || !bar) return;
-    const actions = document.querySelector('main a[href="#work"], [aria-labelledby="case-study-title"] > div:first-child > a');
+    const actions = document.querySelector('main a[href="#work"], [aria-labelledby="case-study-title"] > div:first-child > a, main [data-service-actions]');
     const contact = document.getElementById("contact");
     function update() {
       const edge = innerHeight - bar!.offsetHeight - 16;

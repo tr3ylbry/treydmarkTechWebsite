@@ -14,6 +14,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { inquiryAnalyticsHeaders } from "@/lib/studio-browser";
+import { studioEmail } from "@/lib/site-content";
 
 const subscribe = () => () => {};
 
@@ -23,7 +24,9 @@ const inputClassName =
   "interactive-field mt-2 h-12 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]";
 
 const websitePrefix = "https://";
-const fallbackEmail = process.env.NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL?.trim();
+const configuredEmail = process.env.NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL?.trim();
+const fallbackEmail = configuredEmail && isMailbox(configuredEmail) && !/[?%#]/.test(configuredEmail)
+  ? configuredEmail : studioEmail;
 const genericSubmitError =
   "The inquiry could not be sent. Please try again in a few minutes.";
 
@@ -184,7 +187,7 @@ export function ContactForm() {
       aria-busy={isSubmitting}
       className="min-w-0 scroll-mt-28 rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
     >
-      <noscript>Please enable JavaScript to send an inquiry.</noscript>
+      <noscript>Please enable JavaScript to use the form or email <a href={`mailto:${fallbackEmail}`} className="break-all underline">{fallbackEmail}</a>.</noscript>
       <fieldset disabled={!hydrated || isSubmitting} className="min-w-0">
       <div role="group" aria-label="Inquiry Type" className="mb-5 flex flex-wrap gap-2">
         {[false, true].map(short => (
@@ -348,10 +351,13 @@ export function ContactForm() {
         </p>
       </div>
       </fieldset>
-      {fallbackEmail && isMailbox(fallbackEmail) ? (
-        <a href={`mailto:${fallbackEmail}`} className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]">
-          Email Treydmark directly
-        </a>
+      {submitError || configuredEmail ? (
+        <p className="mt-3 text-sm leading-6 text-[#C9C9C3]">
+          Email Treydmark directly at{" "}
+          <a href={`mailto:${fallbackEmail}`} className="break-all text-[#E6B8A2] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]">
+            {fallbackEmail}
+          </a>
+        </p>
       ) : null}
     </form>
   );

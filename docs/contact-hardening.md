@@ -8,7 +8,7 @@ Existing server-only settings: `RESEND_API_KEY`, `CONTACT_EMAIL_TO` (one mailbox
 
 `CONTACT_FORM_ALLOWED_ORIGINS` optionally overrides the explicit comma-separated origin list. Default origins are `https://treydmarktech.com`, `https://www.treydmarktech.com` and the existing preview `https://treydmark-tech-website.vercel.app`. Development additionally allows `http://localhost:3000` and `http://127.0.0.1:3000`. An override must include every desired origin; use exact origins without paths/trailing slash/wildcards. Unique deployment previews and alternate dev ports need explicit entries. Missing/null/foreign origins, cross-site fetch signals and origins differing from the request URL origin are rejected. Verify the production proxy preserves the public URL. Raw Host or forwarded-host values never expand the allowlist. This browser-origin policy is not bot authentication.
 
-Optional `NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL` is a **public**, client-approved fallback mailbox, compiled into the client. A valid configured value renders an “Email Treydmark directly” link. No recipient was guessed or copied from private environment values; confirm and configure this fallback before rollout.
+Both forms show a copyable mailto link after submission errors or without JavaScript. It defaults to the public Studio address from the privacy page. Optional `NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL` is a public build-time override, visible even before errors. Never use private routing values or include draft contents in this link.
 
 ## Limits and tradeoffs
 
