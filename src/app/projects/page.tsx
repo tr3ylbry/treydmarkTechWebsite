@@ -5,7 +5,6 @@ import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { MotionReveal } from "@/components/site/Motion";
 import { PortfolioGrid } from "@/components/site/PortfolioGrid";
-import { caseStudies, getCaseStudyHref } from "@/lib/case-studies";
 import { portfolioProjects } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -14,11 +13,6 @@ export const metadata: Metadata = {
     "Explore selected Treydmark Tech websites for real estate, live music, education, and local services.",
   alternates: { canonical: "/projects" },
 };
-
-const orderedProjects = [
-  ...caseStudies.map(({ project }) => project),
-  ...portfolioProjects.filter(({ slug }) => !getCaseStudyHref(slug)),
-];
 
 export default function ProjectsPage() {
   return (
@@ -41,7 +35,7 @@ export default function ProjectsPage() {
                 step. Read the stories behind selected projects or explore the live sites.
               </p>
             </MotionReveal>
-            <PortfolioGrid projects={orderedProjects} headingLevel="h2" wideFeatured={false} />
+            <PortfolioGrid projects={portfolioProjects} headingLevel="h2" />
             <div className="mt-14 flex flex-col gap-5 rounded-lg border border-[#E6B8A2]/20 bg-[#E6B8A2]/[0.045] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <div>
                 <h2 className="text-2xl font-semibold">Have a project in mind?</h2>
