@@ -127,6 +127,7 @@ function referrer() {
 
 export function measurePage(path: string, fixture: boolean) {
   if (path !== location.pathname || preferenceValue() !== "yes" || (!fixture && location.origin !== studioOrigin)) return;
+  if (tagFailed) return;
   if (suspended) {
     suspend(false);
     if (!disabled()) tag("consent", "update", { analytics_storage: "granted" });

@@ -111,6 +111,20 @@ test("a throwing tag and failing storage cannot override a local withdrawal", ()
   assert.equal(browser.measurePage("/", true), undefined);
 });
 
+test("a failed queue stays disabled after route suspension and re-entry", () => {
+  const target = { dataLayer: [] as unknown[], ["ga-disable-" + analytics.measurementId]: false };
+  const browser = isolated("lib/studio-browser.ts", { "./analytics": analytics }, {
+    window: target, document: { cookie: "", addEventListener() {}, removeEventListener() {} },
+    navigator: {}, location: {origin: analytics.studioOrigin, pathname: "/"}, URL,
+    localStorage: {getItem: () => "yes"},
+  }) as typeof import("../../src/lib/studio-browser");
+  browser.measurePage("/", true);
+  target.dataLayer.push = () => { throw new Error("Unavailable"); };
+  browser.stopMeasurement(false);
+  browser.measurePage("/", true);
+  assert.equal(target["ga-disable-" + analytics.measurementId], true);
+});
+
 test("unreadable and read-only opt-out flags cannot interrupt an inquiry or withdrawal", () => {
   const dataLayer: IArguments[] = [];
   const target = { dataLayer, dispatchEvent() {} };
