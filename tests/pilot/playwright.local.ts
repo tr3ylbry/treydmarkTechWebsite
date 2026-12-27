@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 import base from "../../playwright.config";
 
 const url = "http://localhost:3188";
@@ -11,6 +11,10 @@ export default defineConfig({
     ? ["**/*.spec.ts"]
     : ["contact-hardening.spec.ts", "studio-analytics.spec.ts"],
   workers: 2,
+  projects: [
+    ...(base.projects ?? []),
+    ...(!compiled ? [{ name: "mobile", use: devices["iPhone 13"] }] : []),
+  ],
   use: { ...base.use, baseURL: url },
   webServer: {
     command: "npm run " + (compiled ? "start" : "dev") + " -- --hostname localhost --port 3188",

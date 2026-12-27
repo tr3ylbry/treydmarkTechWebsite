@@ -46,7 +46,7 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
   useEffect(() => {
     const bar = prompt.current;
     if (!showPrompt || !bar) return;
-    const actions = document.querySelector('main a[href="#work"]');
+    const actions = document.querySelector('main a[href="#work"], [aria-labelledby="case-study-title"] > div:first-child > a');
     const contact = document.getElementById("contact");
     function update() {
       const edge = innerHeight - bar!.offsetHeight - 16;
@@ -103,7 +103,7 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
         <h2 id="analytics-info" className="text-xl font-semibold">Analytics privacy</h2>
         <p>Treydmark Tech, operated by Treydmark LLC, saves your choice in this browser. You can use the site and send an inquiry either way.</p>
         <p>If you allow analytics, Google receives browser and session identifiers, device information, referring site, pages viewed and clicks on pricing and contact links. We also report when an unflagged inquiry is accepted for sending, not your form answers.</p>
-        <p>Change your choice below the footer to stop future measurement on this browser. This won’t erase earlier reports. We respect Global Privacy Control.</p>
+        <p>Change your choice below the footer to stop future measurement on this browser. Inquiries use your choice when you submit. Changing it won’t erase earlier reports. We respect Global Privacy Control.</p>
         <a className="block text-[#E6B8A2] underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">How Google uses data</a>
         <button type="button" className="min-h-11 rounded-full border border-white/40 px-5" onClick={() => details.current?.close()}>Close</button>
       </dialog>

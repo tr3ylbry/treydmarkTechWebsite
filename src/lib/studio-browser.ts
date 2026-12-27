@@ -39,11 +39,18 @@ export function saveChoice(choice: "yes" | "no") {
 }
 
 function tag(...args: unknown[]) {
-  const target = window as AnalyticsWindow;
-  target.dataLayer ??= [];
   if (!args.length) return;
-  // eslint-disable-next-line prefer-rest-params -- gtag consumes an Arguments object, not an array.
-  target.dataLayer.push(arguments);
+  try {
+    const target = window as AnalyticsWindow;
+    target.dataLayer ??= [];
+    // eslint-disable-next-line prefer-rest-params -- gtag consumes an Arguments object, not an array.
+    target.dataLayer.push(arguments);
+  } catch {
+    // Never let a broken tag interrupt withdrawal or retain a stale identity.
+    generation++;
+    session = undefined;
+    (window as AnalyticsWindow)[disableKey] = true;
+  }
 }
 
 export function stopMeasurement(revoke: boolean) {
@@ -83,7 +90,7 @@ function refreshSession() {
 }
 
 export function inquiryAnalyticsHeaders(): Record<string, string> {
-  if (!session || !lastPage || location.pathname !== lastPage ||
+  if (!session || (window as AnalyticsWindow)[disableKey] || !lastPage || location.pathname !== lastPage ||
       Date.now() - lastActivity >= sessionLifetime || preferenceValue() !== "yes") return {};
   return { [analyticsHeader]: session.value };
 }

@@ -3,6 +3,10 @@ import { studioOrigin, measurementId } from "../../src/lib/analytics";
 
 test.skip(!process.env.STUDIO_COMPILED_TEST, "Needs the isolated, opted-in production build");
 
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "wait" });
+});
+
 async function offline(page: Page, baseURL: string) {
   expect(new URL(baseURL).hostname).toBe("localhost");
   const scripts: string[] = [];
@@ -90,15 +94,33 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
   for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,768],[1440,960]]) {
     await page.setViewportSize({width,height});
     await expect.poll(() => page.evaluate(() => {
-      const actions = document.querySelector('main a[href="#work"]')!;
+      const actions = document.querySelectorAll('main a[href="#work"], main a[href="#contact"]');
       const bar = document.querySelector('.studio-notice')!;
-      return actions.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top &&
+      return actions.length === 2 && [...actions].every(link =>
+        link.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top) &&
         bar.scrollWidth <= bar.clientWidth;
     })).toBe(true);
   }
   const details = page.getByRole("button", {name:"Privacy details"});
+  await expect(bar).toBeInViewport();
   await details.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(details).toBeFocused();
+  await page.keyboard.press("Tab");
+  const decline = page.getByRole("button", { name: "Decline" });
+  await expect(decline).toBeFocused();
+  await expect(decline).toBeInViewport();
+  await page.keyboard.press("Tab");
+  const allow = page.getByRole("button", { name: "Allow analytics" });
+  await expect(allow).toBeFocused();
+  await expect(allow).toBeInViewport();
+  await page.keyboard.press("Shift+Tab");
+  await expect(decline).toBeFocused();
+  await page.setViewportSize({width: 375, height: 600});
+  await page.goto(studioOrigin + "/projects/luxe-realty-photography");
+  await expect(bar).toBeVisible();
+  await expect.poll(() => page.evaluate(() =>
+    document.querySelector('main article a[target="_blank"]')!.getBoundingClientRect().bottom <=
+    document.querySelector('.studio-notice')!.getBoundingClientRect().top)).toBe(true);
 });

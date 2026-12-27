@@ -93,3 +93,20 @@ test("delayed callbacks cannot restore revoked or stale IDs; excluded routes sus
   delayed(444);
   assert.equal(session(), undefined);
 });
+
+test("a throwing tag and failing storage cannot override a local withdrawal", () => {
+  const doc = { cookie: "_ga=synthetic", addEventListener() {}, removeEventListener() {} };
+  const queue: unknown[] = [];
+  const deny = () => { throw new Error("Blocked"); };
+  const browser = isolated("lib/studio-browser.ts", { "./analytics": analytics }, {
+    window: { dataLayer: queue, dispatchEvent() {} }, document: doc, navigator: {},
+    location: {origin: analytics.studioOrigin, pathname: "/"}, Event, URL,
+    localStorage: {getItem: () => "yes", setItem: deny, removeItem: deny},
+  }) as typeof import("../../src/lib/studio-browser");
+  browser.measurePage("/", true);
+  queue.push = deny;
+  browser.saveChoice("no");
+  assert.equal(browser.preferenceValue(), "unsaved");
+  assert.match(doc.cookie, /Max-Age=0/);
+  assert.equal(browser.measurePage("/", true), undefined);
+});
