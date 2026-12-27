@@ -30,7 +30,8 @@ test("sitemap agrees with page canonicals and missing routes do not inherit one"
   expect(sitemap.status()).toBe(200);
   const locations = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   expect(locations).toEqual([
-    origin, `${origin}/projects`, `${origin}/faq`, `${origin}/privacy`,
+    origin, `${origin}/services/website-redesign`, `${origin}/services/inquiry-and-booking`,
+    `${origin}/projects`, `${origin}/faq`, `${origin}/privacy`,
     `${origin}/projects/luxe-realty-photography`,
     `${origin}/projects/jorge-pensky-tennis-academy`,
     `${origin}/projects/the-brassanovas`,

@@ -8,11 +8,9 @@ import type { PortfolioProject } from "@/lib/site-content";
 export function PortfolioGrid({
   projects,
   headingLevel = "h3",
-  wideFeatured = true,
 }: {
   projects: readonly PortfolioProject[];
   headingLevel?: "h2" | "h3";
-  wideFeatured?: boolean;
 }) {
   const Heading = headingLevel;
 
@@ -25,7 +23,7 @@ export function PortfolioGrid({
         <MotionCard
           key={project.slug}
           className={`interactive-card group overflow-hidden rounded-lg border border-white/10 bg-[#101011] ${
-            wideFeatured && project.featured ? "lg:col-span-2" : ""
+            project.featured ? "lg:col-span-2" : ""
           }`}
         >
           <div className="relative border-b border-white/10 bg-[#0B0B0C] p-5">

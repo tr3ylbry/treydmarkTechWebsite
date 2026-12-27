@@ -94,7 +94,7 @@ const studies = {
         caption: "On mobile, booking and featured listings are available directly from the market homepage.",
       },
     ],
-    liveDetail: { href: luxeSouthernArizonaUrl, label: "Explore the Southern Arizona site" },
+    liveDetail: { href: luxeSouthernArizonaUrl, label: "Explore the Southern Arizona Site" },
   },
   "jorge-pensky-tennis-academy": {
     headline: "One academy website, two languages",
@@ -137,7 +137,7 @@ const studies = {
         caption: "The language switch is available on mobile, too. Here, Programas is open in Spanish.",
       },
     ],
-    liveDetail: { href: "https://www.jorgepenskytennisacademy.com/es/programas", label: "Explore the Spanish programs page" },
+    liveDetail: { href: "https://www.jorgepenskytennisacademy.com/es/programas", label: "Explore the Spanish Programs Page" },
   },
   "the-brassanovas": {
     headline: "Stage energy, without a second calendar to maintain",
@@ -167,7 +167,7 @@ const studies = {
         caption: "A captured mobile view of an individual show date from the band’s recurring calendar.",
       },
     ],
-    liveDetail: { href: "https://thebrassanovas.com/shows", label: "See the live show calendar" },
+    liveDetail: { href: "https://thebrassanovas.com/shows", label: "See the Live Show Calendar" },
   },
 } as const satisfies Partial<Record<ProjectSlug, CaseStudyContent>>;
 

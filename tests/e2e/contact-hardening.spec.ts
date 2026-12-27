@@ -56,7 +56,10 @@ test('local GA4 pilot: interest, flagged mail and accepted inquiries stay distin
     await route.fulfill({ status: result.status, json: await result.json() });
   });
 
-  const cta = page.getByRole('link', { name: 'Start a Project', exact: true }).first();
+  const menu = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await menu.isVisible()) await menu.click();
+  const cta = page.getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name: 'Start a Project', exact: true });
   const href = await cta.getAttribute('href');
   await cta.click();
   await expect(page.locator('#contact')).toBeInViewport();

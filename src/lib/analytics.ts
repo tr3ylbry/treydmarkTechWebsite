@@ -4,7 +4,7 @@ export const studioOrigin = "https://www.treydmarktech.com";
 export const analyticsHeader = "X-Studio-Analytics";
 
 export function linkEvent(href: string) {
-  if (href === "/#contact" || href === "#contact") return "inquiry_cta_click";
+  if (["/#contact", "#contact", "/#intro-call", "#intro-call"].includes(href)) return "inquiry_cta_click";
   if (href === "/documents/treydmark-tech-service-pricing-guide.pdf") return "pricing_guide_click";
   if (href.startsWith("mailto:")) return "email_click";
   if (href.startsWith("tel:")) return "phone_click";

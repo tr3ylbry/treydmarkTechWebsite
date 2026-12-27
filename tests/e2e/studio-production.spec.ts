@@ -80,7 +80,7 @@ test("production loader waits for permission; withdrawal deletes only GA cookies
   await decline.click();
   await expect(change).toContainText("off");
   const stopped = await commands(page);
-  await page.locator('main a[href="#contact"]').click();
+  await page.locator('main a[href="#intro-call"]').click();
   expect(await commands(page)).toEqual(stopped);
   expect(await page.evaluate(() => document.cookie)).toBe("unrelated=test");
 });
@@ -122,7 +122,7 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
   for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,768],[1440,960]]) {
     await page.setViewportSize({width,height});
     await expect.poll(() => page.evaluate(() => {
-      const actions = document.querySelectorAll('main a[href="#work"], main a[href="#contact"]');
+      const actions = document.querySelectorAll('main a[href="#work"], main a[href="#intro-call"]');
       const bar = document.querySelector('.studio-notice')!;
       return actions.length === 2 && [...actions].every(link =>
         link.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top) &&
