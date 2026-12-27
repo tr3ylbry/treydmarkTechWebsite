@@ -1,0 +1,104 @@
+import { expect, test, type Page } from "@playwright/test";
+import { studioOrigin, measurementId } from "../../src/lib/analytics";
+
+test.skip(!process.env.STUDIO_COMPILED_TEST, "Needs the isolated, opted-in production build");
+
+async function offline(page: Page, baseURL: string) {
+  expect(new URL(baseURL).hostname).toBe("localhost");
+  const scripts: string[] = [];
+  // The browser sees the canonical hostname. Only loopback GETs may leave the test.
+  await page.route("**/*", async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.hostname === "www.googletagmanager.com") {
+      scripts.push(url.href);
+      return route.fulfill({ contentType: "application/javascript", body: "// Offline tag" });
+    }
+    if (url.origin !== studioOrigin || request.method() !== "GET") {
+      return route.fulfill({ status: 403, body: "" });
+    }
+    const response = await route.fetch({ url: baseURL + url.pathname + url.search, maxRedirects: 0 });
+    return route.fulfill({ response });
+  });
+  return scripts;
+}
+
+async function commands(page: Page) {
+  return page.evaluate(() => JSON.stringify((window as Window & {dataLayer?: unknown[]}).dataLayer ?? []));
+}
+
+test("production loader waits for permission; withdrawal deletes only GA cookies and stops clicks", async ({ page, baseURL }) => {
+  const scripts = await offline(page, baseURL!);
+  await page.goto(studioOrigin + "/?email=private@example.test#private");
+  const decline = page.getByRole("button", { name: "Decline" });
+  const change = page.getByRole("button", { name: /Change preference/ });
+  await expect(decline).toBeVisible();
+  expect(scripts).toEqual([]);
+  await decline.press("Enter");
+  await expect(change).toBeFocused();
+  await page.reload();
+  await expect(change).toContainText("off");
+  expect(scripts).toEqual([]);
+  await change.press("Enter");
+  await expect(decline).toBeFocused();
+  await page.getByRole("button", { name: "Allow analytics" }).press("Enter");
+  await expect.poll(() => scripts).toEqual(["https://www.googletagmanager.com/gtag/js?id=" + measurementId]);
+  await page.evaluate(() => {
+    document.cookie = "_ga=synthetic; Path=/";
+    document.cookie = "unrelated=test; Path=/";
+    for (const href of ["mailto:test@example.test", "tel:+12025550100", "/documents/treydmark-tech-service-pricing-guide.pdf"]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.onclick = event => event.preventDefault();
+      document.body.append(link);
+      link.click();
+      link.remove();
+    }
+  });
+  const events = await commands(page);
+  for (const name of ["page_view", "pricing_guide_click", "email_click", "phone_click"]) {
+    expect(events.split(JSON.stringify(name))).toHaveLength(2);
+  }
+  expect(events).not.toMatch(/private|example\.test|2025550100|generate_lead/);
+  await change.click();
+  await decline.click();
+  await expect(change).toContainText("off");
+  const stopped = await commands(page);
+  await page.locator('main a[href="#contact"]').click();
+  expect(await commands(page)).toEqual(stopped);
+  expect(await page.evaluate(() => document.cookie)).toBe("unrelated=test");
+});
+
+test("a failed withdrawal write cannot leave a readable opt-in", async ({ page, baseURL }) => {
+  await offline(page, baseURL!);
+  await page.goto(studioOrigin);
+  await page.getByRole("button", { name: "Allow analytics" }).click();
+  await page.getByRole("button", { name: /Change preference/ }).click();
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("Quota"); }; });
+  await page.getByRole("button", { name: "Decline" }).click();
+  await expect(page.getByText(/couldn’t save/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Decline" })).toBeVisible();
+  expect(await commands(page)).toBe("[]");
+});
+
+test("narrow screens preserve both hero actions, keyboard access and disclosure dismissal", async ({page, baseURL}) => {
+  await offline(page, baseURL!);
+  await page.goto(studioOrigin);
+  const bar = page.getByRole("complementary", { name: "Analytics cookies" });
+  await expect(bar).toBeVisible();
+  for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,768],[1440,960]]) {
+    await page.setViewportSize({width,height});
+    await expect.poll(() => page.evaluate(() => {
+      const actions = document.querySelector('main a[href="#work"]')!;
+      const bar = document.querySelector('.studio-notice')!;
+      return actions.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top &&
+        bar.scrollWidth <= bar.clientWidth;
+    })).toBe(true);
+  }
+  const details = page.getByRole("button", {name:"Privacy details"});
+  await details.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(details).toBeFocused();
+});

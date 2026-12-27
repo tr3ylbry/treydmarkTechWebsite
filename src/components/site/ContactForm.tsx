@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
+import { inquiryAnalyticsHeaders } from "@/lib/studio-browser";
 
 const subscribe = () => () => {};
 
@@ -109,6 +110,7 @@ export function ContactForm() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...inquiryAnalyticsHeaders(),
         },
         body: JSON.stringify(payload),
       });

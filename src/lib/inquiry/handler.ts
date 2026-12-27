@@ -7,7 +7,13 @@ const WINDOW_MS = 15 * 60_000;
 const genericError = "The inquiry could not be sent. Please try again in a few minutes.";
 const uncertainError = "We could not confirm your inquiry was accepted. Please contact Treydmark directly before retrying.";
 type Email = { from: string; to: string[]; subject: string; replyTo: string; html: string; text: string };
-type Dependencies = { origins: readonly string[]; configuration: () => { to?: string; from?: string; configured: boolean }; send: (email: Email) => Promise<unknown>; now?: () => number };
+type Dependencies = {
+  origins: readonly string[];
+  configuration: () => { to?: string; from?: string; configured: boolean };
+  send: (email: Email) => Promise<unknown>;
+  now?: () => number;
+  onAcceptedInquiry?: (receiptId: string, headers: Headers) => void | Promise<void>;
+};
 
 function reply(status: number, body: object, retryAfter?: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}) } });
@@ -71,13 +77,24 @@ export function createInquiryHandler(dependencies: Dependencies) {
       const config = dependencies.configuration();
       const fromMailbox = config.from?.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] ?? config.from;
       if (!config.configured || !config.to || !config.from || /[\x00-\x1f\x7f]/.test(config.from) || !isMailbox(config.to) || !fromMailbox || !isMailbox(fromMailbox)) return reply(503, { error: genericError });
-      const subject = isPossibleSolicitation(parsed.payload.message)
+      const flagged = isPossibleSolicitation(parsed.payload.message);
+      const subject = flagged
         ? "[Possible Solicitation] New Treydmark Tech inquiry"
         : "New Treydmark Tech inquiry";
       const result = await dependencies.send({ from: config.from, to: [config.to], subject, replyTo: parsed.payload.email, html: getInquiryEmailHtml(parsed.payload), text: getInquiryEmailText(parsed.payload) });
       if (!result || typeof result !== "object") return reply(502, { error: uncertainError });
       const response = result as { error?: unknown; data?: { id?: unknown } };
       if (response.error || typeof response.data?.id !== "string" || !response.data.id.trim()) return reply(502, { error: uncertainError });
+      // An optional observer must never turn accepted mail into a retry or delay the response.
+      if (!flagged && dependencies.onAcceptedInquiry) {
+        try {
+          // Register Next's after() while the request context is active.
+          const work = dependencies.onAcceptedInquiry(response.data.id.trim(), request.headers);
+          void work?.catch(() => {});
+        } catch {
+          // The provider has already accepted this message.
+        }
+      }
       return reply(200, { success: true, code: "accepted" });
     } catch { return reply(502, { error: uncertainError }); }
     finally { active--; }

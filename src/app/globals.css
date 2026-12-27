@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+body:has(:focus-visible) .studio-notice:not(:focus-within),
+body:has(#mobile-navigation-menu) .studio-notice {
+  position: static;
+}
+
+.studio-notice :focus-visible {
+  outline: 2px solid #e6b8a2;
+  outline-offset: 3px;
+}
+
 :root {
   --background: #0b0b0c;
   --foreground: #f5f5f2;

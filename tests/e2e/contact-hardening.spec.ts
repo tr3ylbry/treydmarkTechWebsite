@@ -1,4 +1,84 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createInquiryHandler } from '../../src/lib/inquiry/handler.ts';
+import { createPilot } from '../pilot/ga4.ts';
+import { analyticsHeader } from '../../src/lib/analytics.ts';
+
+test('only consenting inquiries attach a valid tag session, without changing form data', async ({ page }) => {
+  test.skip(!process.env.STUDIO_ANALYTICS_TEST, 'Uses the isolated tag fixture');
+  await page.evaluate(() => {
+    // Answer the browser tag's two identity callbacks without loading any Google code.
+    const queue: IArguments[] = [];
+    queue.push = (...commands) => {
+      for (const cmd of commands) {
+        if (cmd[0] === 'get') cmd[3](cmd[2] === 'client_id' ? '123.456' : 789);
+      }
+      return Array.prototype.push.apply(queue, commands);
+    };
+    Object.assign(window, { dataLayer: queue });
+  });
+  const observed: (string | null)[] = [];
+  const bodies: unknown[] = [];
+  await page.route('**/api/inquiry', async route => {
+    observed.push(await route.request().headerValue(analyticsHeader));
+    bodies.push(route.request().postDataJSON());
+    await route.fulfill({ json: { success: true, code: 'accepted' } });
+  });
+  await page.getByRole('button', { name: 'Allow analytics' }).click();
+  for (let i = 0; i < 2; i++) {
+    if (i) {
+      await page.getByRole('button', { name: /Change preference/ }).click();
+      await page.getByRole('button', { name: 'Decline', exact: true }).click();
+    }
+    await fillInquiry(page);
+    await page.locator('#contact #email').press('Enter');
+    await expect(page.locator('#contact [role="status"]')).toContainText('Inquiry accepted');
+  }
+  expect(observed).toEqual(['123.456:789', null]);
+  expect(bodies[0]).toEqual(bodies[1]);
+  expect(JSON.stringify(bodies)).not.toContain('123.456');
+});
+
+test('local GA4 pilot: interest, flagged mail and accepted inquiries stay distinct', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  const pilot = createPilot(() => true);
+  let sends = 0;
+  const handle = createInquiryHandler({
+    origins: [origin],
+    configuration: () => ({ configured: true, from: 'forms@example.test', to: 'owner@example.test' }),
+    send: async () => ({ data: { id: 'mock-' + ++sends } }),
+    onAcceptedInquiry: pilot.onAcceptedInquiry,
+  });
+  await page.route('**/api/inquiry', async route => {
+    const request = route.request();
+    const result = await handle(new Request(request.url(), {
+      method: request.method(), headers: request.headers(), body: request.postData(),
+    }));
+    await route.fulfill({ status: result.status, json: await result.json() });
+  });
+
+  const cta = page.getByRole('link', { name: 'Start a Project', exact: true }).first();
+  const href = await cta.getAttribute('href');
+  await cta.click();
+  await expect(page.locator('#contact')).toBeInViewport();
+  if (process.env.STUDIO_ANALYTICS_TEST) {
+    await expect(page.getByRole('complementary', { name: 'Analytics cookies' })).toHaveCSS('position', 'static');
+  }
+  pilot.onLink(href!);
+  const status = page.locator('#contact [role="status"]');
+  await fillInquiry(page);
+  await page.getByLabel('Project Details').fill('We offer SEO services to improve your rankings.');
+  await page.locator('#contact #email').press('Enter');
+  await expect(status).toContainText('Inquiry accepted for sending.');
+  expect(pilot.events.map(event => event.name)).toEqual(['inquiry_cta_click']);
+
+  await fillInquiry(page);
+  await expect(status).toBeEmpty();
+  await page.locator('#contact #email').press('Enter');
+  await expect(status).toContainText('Inquiry accepted for sending.');
+  await page.reload();
+  expect(sends).toBe(2);
+  expect(pilot.events.map(event => event.name)).toEqual(['inquiry_cta_click', 'generate_lead']);
+});
 
 test('blur, correction and Enter reset keep announcements consistent', async ({ page }) => {
   await page.route('**/api/inquiry', route => route.fulfill({ json: { success: true, code: 'accepted' } }));

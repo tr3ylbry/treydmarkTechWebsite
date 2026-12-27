@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { StudioAnalytics } from "@/components/site/StudioAnalytics";
+import { caseStudies } from "@/lib/case-studies";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,6 +45,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const enabled = process.env.VERCEL_ENV === "production" && process.env.TREYDMARK_ANALYTICS === "enabled";
+  const fixture = !process.env.VERCEL && process.env.NODE_ENV === "development" &&
+    process.env.TREYDMARK_ANALYTICS === "fixture";
   return (
     <html
       lang="en"
@@ -51,7 +56,12 @@ export default function RootLayout({
       <head>
         <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#e8bca6" />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {(enabled || fixture) && (
+          <StudioAnalytics fixture={fixture} paths={["/", "/projects", "/faq", ...caseStudies.map(study => study.href)]} />
+        )}
+      </body>
     </html>
   );
 }
