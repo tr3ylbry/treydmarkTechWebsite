@@ -419,108 +419,63 @@ function AboutSection() {
       title="Work directly with your developer."
       copy="I run Treydmark Tech from Tucson and work with businesses locally and remotely."
     >
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="self-start rounded-lg border border-white/10 bg-[#101011] p-6">
-          <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-[#E6B8A2]/20 bg-[#0B0B0C]">
-            <Image
-              src="/about-photo.png"
-              alt="Trey, the founder of Treydmark Tech"
-              fill
-              sizes="(min-width: 1024px) 34vw, 100vw"
-              className="object-contain"
-              loading="eager"
-            />
-          </div>
+      <div className="grid items-start gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
+        <div className="relative mx-auto aspect-[2/3] w-full max-w-sm overflow-hidden rounded-lg border border-[#E6B8A2]/20 lg:max-w-none">
+          <Image
+            src="/about-photo.png"
+            alt="Trey Bryant, founder of Treydmark Tech"
+            fill
+            sizes="(min-width: 1024px) 440px, (min-width: 425px) 384px, 90vw"
+            className="object-contain"
+          />
         </div>
-        <div className="rounded-lg border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <div>
           <h3 className="text-2xl font-semibold text-[#F5F5F2]">
-            I&apos;m Trey, the founder of Treydmark Tech.
+            I’m Trey Bryant, founder of Treydmark Tech.
           </h3>
           <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
-            I start with a simple question: what should a customer be able to
-            do on your site? For a tennis academy, that might mean finding the
-            right program and asking about a lesson. For a photographer, it
-            might mean choosing the right market before booking.
+            If we sat down to talk about your website, I’d ask, “What do you
+            find yourself explaining over the phone every day?” For a tennis
+            academy, that might mean helping a parent
+            choose the right program before they ask about a lesson.
           </p>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-[#C9C9C3]">
-            I’ve worked across enterprise and product environments building APIs,
-            frontend applications, internal systems, and customer-facing products.
-            I bring that same technical discipline to every client project.
+          <p className="mt-4 max-w-2xl text-base leading-8 text-[#C9C9C3]">
+            My background is in software development, from customer-facing apps
+            to the systems behind them. When we work together, the person you
+            tell about your business is the person building your site.
           </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid items-start gap-7 border-t border-white/10 pt-7 sm:grid-cols-2">
             <div>
-              <h4 className="font-semibold text-[#F5F5F2]">
-                What Goes Into the Work
-              </h4>
-              <ul className="mt-4 space-y-3">
+              <h4 className="font-semibold text-[#F5F5F2]">What Goes Into the Work</h4>
+              <ul className="mt-5 space-y-3">
                 {whatGoesIntoTheWork.map((item) => (
-                  <li
-                    key={item}
-                    className="group flex items-center gap-3 text-sm leading-6 text-[#BDBDB7]"
-                  >
-                    <span
-                      className="inline-flex size-5 shrink-0 items-center justify-center text-[#E6B8A2]"
-                      aria-hidden="true"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="size-5 drop-shadow-[0_0_8px_rgba(230,184,162,0.22)]"
-                        fill="none"
-                      >
-                        <g fill="currentColor">
-                          <circle cx="12" cy="4" r="1.45" />
-                          <circle cx="16" cy="5.07" r="1.45" />
-                          <circle cx="18.93" cy="8" r="1.45" />
-                          <circle cx="20" cy="12" r="1.45" />
-                          <circle cx="18.93" cy="16" r="1.45" />
-                          <circle cx="16" cy="18.93" r="1.45" />
-                          <circle cx="12" cy="20" r="1.45" />
-                          <circle cx="8" cy="18.93" r="1.45" />
-                          <circle cx="5.07" cy="16" r="1.45" />
-                          <circle cx="4" cy="12" r="1.45" />
-                          <circle cx="5.07" cy="8" r="1.45" />
-                          <circle cx="8" cy="5.07" r="1.45" />
-                        </g>
-                      </svg>
-                    </span>
-                    <span className="min-w-0">{item}</span>
+                  <li key={item} className="flex gap-3 text-sm leading-6 text-[#C9C9C3]">
+                    <span aria-hidden="true" className="mt-[0.7rem] h-px w-4 shrink-0 bg-[#E6B8A2]" />
+                    {item}
                   </li>
                 ))}
               </ul>
             </div>
-            <div>
-              <h4 className="font-semibold text-[#F5F5F2]">
-                Background &amp; Experience
-              </h4>
-              <a
-                href="/documents/HLB3_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Trey Bryant resume PDF"
-                className="interactive-card group mt-4 block rounded-lg border border-white/10 bg-[#0F0F10] p-3 shadow-[0_18px_55px_rgba(0,0,0,0.22)] hover:bg-white/[0.045]"
-              >
-                <div className="space-y-3">
-                  <div className="relative aspect-[1275/1651] overflow-hidden rounded-md border border-[#E6B8A2]/20 bg-[#151516] shadow-[0_22px_48px_rgba(0,0,0,0.38)] after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(circle_at_center,transparent_58%,rgba(0,0,0,0.24))]">
-                    <div className="absolute right-3 top-3 z-10 rounded-full border border-white/10 bg-[#0F0F10]/88 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6B8A2] backdrop-blur-sm">
-                      PDF
-                    </div>
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(230,184,162,0.08),transparent_38%)]" />
-                    <div className="absolute inset-[0.45rem] overflow-hidden rounded-[0.55rem] border border-black/10 shadow-[0_8px_22px_rgba(0,0,0,0.22)]">
-                      <Image
-                        src="/documents/HLB3_Resume-thumb.png"
-                        alt="Preview of Trey Bryant resume"
-                        width={1275}
-                        height={1651}
-                        className="h-full w-full object-contain object-top"
-                      />
-                    </div>
-                  </div>
-                  <p className="text-sm font-medium text-[#E6B8A2] transition group-hover:text-[#F1C8B8]">
-                    View Resume →
-                  </p>
-                </div>
-              </a>
-            </div>
+            <a
+              href="/documents/HLB3_Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Trey Bryant résumé PDF in a new tab"
+              className="group block w-full max-w-sm rounded-md focus-visible:outline-offset-4"
+            >
+              <span className="mb-4 flex min-h-11 items-center justify-between gap-3 text-sm font-semibold text-[#E6B8A2] group-hover:underline">
+                View My Résumé ↗
+                <span className="rounded border border-white/15 px-2 py-1 text-xs text-[#C9C9C3]">PDF</span>
+              </span>
+              <Image
+                src="/documents/HLB3_Resume-thumb.png"
+                alt="Preview of Trey Bryant’s résumé"
+                width={1275}
+                height={1651}
+                sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 90vw"
+                className="h-auto w-full rounded-md"
+              />
+            </a>
           </div>
         </div>
       </div>

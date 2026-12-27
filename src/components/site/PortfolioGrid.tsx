@@ -61,7 +61,15 @@ export function PortfolioGrid({
                 </div>
               </div>
               <MobilePortfolioFallback project={project} />
-              <LivePortfolioPreview src={getProjectPreviewHref(project)} title={project.title} />
+              <LivePortfolioPreview src={getProjectPreviewHref(project)} title={project.title}>
+                <Image
+                  src={`/portfolio/${project.slug}-desktop.webp`}
+                  alt={`${project.title} desktop website preview`}
+                  fill
+                  sizes={project.featured ? "(min-width: 1280px) 1152px, 95vw" : "(min-width: 1024px) 540px, 95vw"}
+                  className="object-cover object-top"
+                />
+              </LivePortfolioPreview>
               <div className="relative hidden overflow-hidden rounded-b-[inherit] items-center justify-between gap-3 border-t border-white/10 bg-[#0F0F10] px-4 py-3 sm:flex">
                 <p className="text-xs leading-5 text-[#8F8F89]">
                   Preview unavailable? View the live site.

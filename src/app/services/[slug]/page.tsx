@@ -10,6 +10,7 @@ import { getCaseStudy } from "@/lib/case-studies";
 const services = [
   {
     slug: "website-redesign",
+    shareAlt: "Website Redesign — Luxe Realty Photography on desktop and mobile",
     title: "Website Redesign & Migration in Tucson",
     description: "Compare a targeted refresh with a full rebuild. See how Treydmark Tech plans content, redirects and inquiry paths for a small-business website migration.",
     heading: "Does your website need a refresh or a rebuild?",
@@ -23,6 +24,7 @@ const services = [
   },
   {
     slug: "inquiry-and-booking",
+    shareAlt: "Inquiry & Booking — Jorge Pensky Tennis Academy on desktop and mobile",
     title: "Inquiry Forms & Online Booking Integration",
     description: "Choose between a quote request, a program inquiry and online scheduling. Explore a Tucson tennis academy example and plan the path from first question to follow-up.",
     heading: "Should customers book now or ask first?",
@@ -49,8 +51,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = service.title + " | Treydmark Tech";
   const description = service.description;
   const url = "/services/" + service.slug;
-  return { title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: "Treydmark Tech" } };
+  const images = [{
+    url: `/portfolio/${service.slug}-share.jpg`,
+    width: 1200,
+    height: 630,
+    alt: service.shareAlt,
+  }];
+  return {
+    title, description, alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: "Treydmark Tech", images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function Service({ params }: Props) {

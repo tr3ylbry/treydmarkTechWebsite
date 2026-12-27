@@ -22,9 +22,15 @@ test('every live preview requires activation, exits and activates repeatedly', a
     const activate = preview.getByRole('button', { name: /Explore Live Preview/ });
     await expect(frame).toHaveAttribute('inert', '');
     await expect(frame).toHaveAttribute('tabindex', '-1');
+    await expect(frame).not.toHaveAttribute('src');
+    const poster = preview.getByRole('img', { name: /desktop website preview/ });
+    await poster.scrollIntoViewIfNeeded();
+    await expect.poll(() => poster.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await activate.focus();
     await page.keyboard.press('Enter');
     await expect(frame).not.toHaveAttribute('inert', '');
+    await expect(preview.frameLocator('iframe').getByText('Fixture control')).toBeAttached();
+    await expect(poster).toBeHidden();
     const exit = preview.getByRole('button', { name: /Exit preview:/ });
     await expect(exit).toBeFocused();
     await page.keyboard.press('Tab');
@@ -42,6 +48,8 @@ test('every live preview requires activation, exits and activates repeatedly', a
     await page.keyboard.press('Escape');
     await expect(activate).toBeFocused();
     await expect(frame).toHaveAttribute('inert', '');
+    await expect(frame).not.toHaveAttribute('src');
+    await expect(poster).toBeVisible();
   }
 });
 
@@ -49,10 +57,9 @@ test('inactive preview permits page scrolling and outside interaction resets it'
   test.skip(testInfo.project.name === 'mobile', 'Static mobile fallback');
   const preview = page.locator('[data-live-preview]').first();
   await preview.scrollIntoViewIfNeeded();
-  // Wait for the lazy local fixture and a stable, actionable overlay. Raw
-  // frame coordinates can move during the initial WebKit layout.
-  await expect(preview.frameLocator('iframe').getByText('Fixture control')).toBeAttached();
-  await preview.getByRole('button', { name: /Explore/ }).hover();
+  // The inactive stage displays a first-party poster, never a client frame.
+  await expect(preview.locator('iframe')).not.toHaveAttribute('src');
+  await preview.getByRole('img', {name:/desktop website preview/}).hover();
   await expect(preview.locator("iframe")).toHaveCSS("pointer-events", "none");
   await expect(preview.locator(".browser-stage")).toBeInViewport();
   const before = await page.evaluate(() => window.scrollY);
@@ -61,6 +68,30 @@ test('inactive preview permits page scrolling and outside interaction resets it'
   await preview.getByRole('button', { name: /Explore/ }).click();
   await page.locator('main').getByRole('link', { name: 'View Live Site', exact: true }).first().focus();
   await expect(preview).toHaveAttribute('data-active', 'false');
+});
+
+test('stalled frames preserve the screenshot, direct link and keyboard retry', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('https://luxerealtyphotography.com/**', async route => {
+    await pending;
+    await route.abort();
+  }, { times: 1 });
+  const preview = page.locator('[data-live-preview]').first();
+  const activate = preview.getByRole('button', {name:/Explore/});
+  try {
+    await activate.click();
+    await expect(preview.getByText(/Loading live preview/)).toBeVisible();
+    await expect(preview.locator('iframe')).toHaveAttribute('inert', '');
+    await expect(preview.getByRole('img')).toBeVisible();
+    await expect(preview.getByText(/took too long/)).toBeVisible({timeout: 16000});
+    await expect(activate).toBeFocused();
+    await expect(page.locator('.browser-preview-shell').first().getByRole('link', {name:'View Live Site'})).toBeVisible();
+  } finally {
+    release();
+  }
+  await activate.press('Enter');
+  await expect(preview.frameLocator('iframe').getByText('Fixture control')).toBeVisible();
 });
 
 test('mobile fallback and external links remain available without overflow', async ({ page }) => {

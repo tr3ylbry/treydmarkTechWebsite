@@ -31,7 +31,7 @@ async function observe(iframe: Locator, responses: Map<Frame, Response>, parent:
   return { title, src, observedUrl, status: response?.status(), documentTitle, ancestors, outcome, error };
 }
 
-test('observe real external iframe loads without enabling interaction', async ({ page }, testInfo) => {
+test('observe real external iframe loads on activation without interacting inside', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   const responses = new Map<Frame, Response>();
   const failures: { url: string; error: string | null }[] = [];
@@ -47,13 +47,19 @@ test('observe real external iframe loads without enabling interaction', async ({
 
   try {
     await page.goto('/projects', { waitUntil: 'domcontentloaded' });
-    const frames = page.locator('[data-live-preview] iframe');
-    await expect(frames).toHaveCount(6);
-    for (const iframe of await frames.all()) {
+    const previews = page.locator('[data-live-preview]');
+    await expect(previews).toHaveCount(6);
+    for (const preview of await previews.all()) {
+      const iframe = preview.locator('iframe');
       await expect(iframe).toHaveAttribute('inert', '');
+      await expect(iframe).not.toHaveAttribute('src');
+      await preview.getByRole('button', { name: /Explore Live Preview/ }).click();
+      await expect(iframe).toHaveAttribute('src', /^https:/);
       const result = await observe(iframe, responses, new URL(page.url()));
       observations.push(result);
+      await preview.getByRole('button', { name: /Exit preview/ }).click();
       await expect(iframe).toHaveAttribute('inert', '');
+      await expect(iframe).not.toHaveAttribute('src');
       if (result.outcome === 'unconfirmed') {
         console.warn('Unconfirmed external preview:', result.title, result.status, result.observedUrl);
         testInfo.annotations.push({ type: 'preview-warning', description: result.src });
