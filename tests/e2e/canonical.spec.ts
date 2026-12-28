@@ -39,6 +39,7 @@ test("sitemap agrees with page canonicals and missing routes do not inherit one"
       (!process.env.VERCEL || process.env.VERCEL_ENV === "production") ? [
         `${origin}/labs`, `${origin}/labs/home-digital-twin`,
         `${origin}/labs/astronauts-vs-aliens`, `${origin}/labs/treydmark-trivia`,
+        `${origin}/labs/marketplace-posting-assistant`,
       ] : []),
   ]);
   const missing = await request.get("/canonical-regression-missing");

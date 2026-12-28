@@ -1,0 +1,55 @@
+.study h1 {
+  max-inline-size: 18ch;
+}
+
+.study figure img {
+  background: white;
+}
+
+.comparison {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+  margin-block: 28px 14px;
+}
+
+.comparison h3 {
+  font-size: 1.25rem;
+  font-weight: 640;
+}
+
+.comparison figure {
+  margin-block-start: 16px;
+}
+
+.comparison > div:last-child figure {
+  max-inline-size: 254px;
+  margin-inline: auto;
+}
+
+.comparison > div:last-child img {
+  padding: 12px;
+}
+
+@media (min-width: 880px) {
+  .comparison {
+    grid-template-columns: minmax(0, 1fr) 242px;
+    gap: 0 36px;
+  }
+
+  .comparison > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .comparison > div:last-child figure {
+    max-inline-size: clamp(182px, 19vw, 218px);
+  }
+}
+
+@media (max-width: 420px) {
+  .study h1 {
+    font-size: 2.25rem;
+  }
+}

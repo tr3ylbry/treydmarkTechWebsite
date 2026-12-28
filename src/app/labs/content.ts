@@ -4,6 +4,35 @@ export const astronautsPath = `${labsPath}/astronauts-vs-aliens`;
 export const resumePath = "/documents/HLB3_Resume.pdf";
 export const githubProfile = "https://github.com/tr3ylbry";
 
+const marketplaceRepo = `${githubProfile}/MarketplacePostingApp`;
+const marketplaceRevision = "25f8431f13a558dac8e9c665b95f571a4742ec37";
+const marketplaceFiles = `${marketplaceRepo}/blob/${marketplaceRevision}`;
+
+export const marketplace = {
+  title: "Marketplace Posting Assistant",
+  path: `${labsPath}/marketplace-posting-assistant`,
+  source: `${marketplaceRepo}/tree/${marketplaceRevision}`,
+  walkthrough: `${marketplaceFiles}/docs/demo/README.md`,
+  architecture: `${marketplaceFiles}/docs/architecture.md`,
+  notesTest: `${marketplaceFiles}/src/infrastructure/repositories/inventory.integration.test.ts#L184-L212`,
+  recovery: `${marketplaceFiles}/docs/reverb-drafts.md`,
+  image: {
+    name: "demo-inventory.png", width: 1140, height: 664,
+    alt: "Three items selected for OfferUp. The $85 Midnight chorus pedal is a draft with five destinations.",
+    caption: "Sample inventory · OfferUp",
+  },
+  progress: {
+    name: "demo-progress.png", width: 1140, height: 841,
+    alt: "Only OfferUp has a posting note. eBay shows a local preview and Reverb is disconnected.",
+    caption: "Posting progress before the sale",
+  },
+  sold: {
+    name: "demo-sold.png", width: 230, height: 700,
+    alt: "After the sale, a mobile reminder asks the seller to check OfferUp before clearing its note.",
+    caption: "Posting notes after the sale",
+  },
+} as const;
+
 const gameRepo = `${githubProfile}/TowerDefense`;
 const browserRevision = "d890e976c6c3d74e057c2e8a377aad8ef4f7f586";
 const browserTree = `${gameRepo}/tree/${browserRevision}/web`;

@@ -1,7 +1,7 @@
 import { requireLabs } from "@/lib/labs";
 import { ProjectCapture } from "./ProjectCapture";
 import Link from "next/link";
-import { astronauts, astronautsPath, githubProfile, house, labsPath, resumePath } from "./content";
+import { astronauts, astronautsPath, githubProfile, house, labsPath, marketplace, resumePath } from "./content";
 import styles from "./labs.module.css";
 import { labsMetadata } from "./metadata";
 import { browserTrivia } from "./browser-trivia";
@@ -10,7 +10,7 @@ export function generateMetadata() {
   return labsMetadata(
     labsPath,
     "Trey Bryant | Treydmark Labs",
-    "Software engineering portfolio of Trey Bryant, exploring game simulation, spatial design and search through playable projects.",
+    "Trey Bryant’s engineering portfolio: interactive homes, game simulation, search and a full-stack marketplace listing tool.",
     house.image,
   );
 }
@@ -39,6 +39,7 @@ export default function LabsPage() {
         <a href="#house-title">{house.title}</a>
         <a href="#featured-title">{astronauts.title}</a>
         <a href="#trivia-title">{browserTrivia.title}</a>
+        <a href="#marketplace-title">Marketplace</a>
       </nav>
 
       <section className={styles.project} aria-labelledby="house-title">
@@ -84,6 +85,22 @@ export default function LabsPage() {
           </div>
         </div>
         <ProjectCapture still={browserTrivia.capture} overview />
+      </section>
+
+      <section className={styles.project} aria-labelledby="marketplace-title">
+        <div>
+          <p className={styles.kicker}>04 / Full-stack application</p>
+          <h2 id="marketplace-title" tabIndex={-1} className={styles.featureTitle}>{marketplace.title}</h2>
+          <p className={styles.description}>
+            A musician sells a pedal. Which ads are still up? Follow one listing across five
+            destinations, from the first draft to the last reminder.
+          </p>
+          <div className={styles.actions}>
+            <Link href={marketplace.path} prefetch={false} className={styles.buttonPrimary}>Marketplace case study</Link>
+            <a href={marketplace.source} className={styles.textLink}>Full-stack source</a>
+          </div>
+        </div>
+        <ProjectCapture still={marketplace.image} overview />
       </section>
     </>
   );

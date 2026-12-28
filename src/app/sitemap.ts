@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { labsEnabled } from "@/lib/labs";
-import { labsPath, astronautsPath, house } from "./labs/content";
+import { labsPath, astronautsPath, house, marketplace } from "./labs/content";
 import { browserTrivia } from "./labs/browser-trivia";
 import { caseStudies } from "@/lib/case-studies";
 
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/faq` },
     { url: `${siteUrl}/privacy` },
     ...caseStudies.map(({ href }) => ({ url: `${siteUrl}${href}` })),
-    ...(labsEnabled ? [labsPath, house.path, astronautsPath, browserTrivia.path]
+    ...(labsEnabled ? [labsPath, house.path, astronautsPath, browserTrivia.path, marketplace.path]
       .map(path => ({ url: siteUrl + path })) : []),
   ];
 }

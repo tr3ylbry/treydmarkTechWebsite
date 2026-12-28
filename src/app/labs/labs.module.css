@@ -273,6 +273,14 @@
   color: var(--labs-accent);
 }
 
+.captureLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+
 .detailIntro {
   padding-block-start: 18px;
 }
