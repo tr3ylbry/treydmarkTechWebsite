@@ -45,15 +45,31 @@ them. Do not aim a local suite at production or set `NAVIGATION_BASE_URL` to a
 hosted environment without reviewing its request behavior and authorization.
 Real delivery/inbox tests and client-site submissions need explicit approval.
 
-Current entry points (examples to select, not a requirement to run all):
+Use the [README checks](../README.md#verify-without-sending-an-inquiry) for setup,
+browser installation and the standard sequence. Run from a clean local checkout
+with Node 24, one server at a time and no inherited per-suite URL overrides.
+Select by change. These examples use a POSIX shell; keep defaults unless shown.
 
-| Area | Entry point | Scope to inspect |
+| Area | Local command | What it checks |
 | --- | --- | --- |
-| Contact | `npx playwright test --config playwright.contact.config.ts` | Homepage/contact tests; Chromium, Firefox, WebKit, iPhone emulation; localhost:3106 |
-| Dropdowns | `npx playwright test --config playwright.dropdown.config.ts` | Homepage/contact/dropdowns; Firefox; localhost:3106 |
-| Navigation | `npx playwright test --config playwright.navigation.config.ts` | Reflow/Escape; three desktop engines; local default port3150 |
-| Portfolio gate | `npx playwright test --config playwright.gate.config.ts` | Homepage/gate; desktop engines and iPhone emulation; localhost:3104 |
-| Portfolio shell | `npx playwright test tests/e2e/portfolio-shell.spec.ts --project chromium` | Default config/port3000; matched shell captures and fixture scrolling |
+| Inquiry | `npx playwright test --config playwright.contact.config.ts --workers=2` | Homepage and contact; three engines and iPhone emulation on 3106. Excludes the consent-only scenario. |
+| Introduction | `CI=1 npx playwright test tests/e2e/introduction.spec.ts --workers=2 --reporter=list` | Mode switching and project draft retention on 3000. |
+| Consent | [Local consent fixture](contact-hardening.md#local-checks-without-live-delivery) | Use the separate 3188 setup, not a live analytics property. |
+| Dropdowns | `npx playwright test --config playwright.dropdown.config.ts` | Homepage, contact and keyboard behavior in Firefox on 3106. |
+| Navigation | `npx playwright test --config playwright.navigation.config.ts` | Reflow and Escape on 3150 across three engines. Unset `NAVIGATION_BASE_URL` or the local server is skipped. |
+| Portfolio gate | `npx playwright test --config playwright.gate.config.ts --workers=2` | Homepage and gate behavior on 3104, including iPhone emulation. |
+| Portfolio shell | `CI=1 npx playwright test tests/e2e/portfolio-shell.spec.ts --project=chromium --workers=2 --reporter=list` | Matched shell captures and fixture scrolling on 3000. |
+| Canonicals | `npx playwright test --config playwright.canonical.config.ts` | Run `npm run build` first. Uses that build on 3107, not development metadata. |
+| Labs | [Both Labs runs in the README](../README.md#verify-without-sending-an-inquiry) | Run on 3000 first with Labs off, then enabled. Keep Vercel variables unset. A gated 404 is not a visual pass. |
+
+Two examples of evidence worth recording:
+
+- Labs: compare the project list and jump links at matching widths. Use the
+  keyboard to reach Marketplace, follow both section links, and return to its
+  project. Verify focus, image loading and numbering, not just the final URL.
+- Inquiry: with synthetic inputs and delivery intercepted, fail a request,
+  confirm the draft survives, then accept once and confirm reset and focus.
+  Record the observed state and interception point, not inbox delivery.
 
 The default `playwright.config.ts` selects all e2e files and may reuse a running
 server outside CI. Identify that server before using it. The external-preview
@@ -76,15 +92,13 @@ versus actual client content and emulation versus physical hardware; parent-fram
 checks do not certify the embedded site. Link evidence rather than copying it.
 
 Use Ready For Review only when the task's acceptance is met; never mark Done
-autonomously. A draft PR does not authorize merge or production deployment.
+autonomously. A draft PR does not authorize a preview, merge or production deployment.
 Missing required checks keep acceptance open even when code is finished.
 
 ## Related guidance
 
-- [Browser QA rollout task](https://app.notion.com/p/3e179c71a87e8152a8b9f2b67570498c)
-- [Screenshot debugging supplement](https://app.notion.com/p/3e179c71a87e81f4b358ca8355d8d711)
+- [Repository instructions](../AGENTS.md)
 - [Contact controls, configuration and offline-test boundaries](contact-hardening.md)
 
-This is the first repo-local guidance candidate. Other repositories and the
-broader workflow's visual/interaction pilot acceptance remain tracked separately;
-this document does not certify those tasks or any current production behavior.
+Keep private task links, client details and raw traces in the internal review
+record. This procedure is specific to the Studio; it is not a production sign-off.

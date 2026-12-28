@@ -6,66 +6,52 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # Treydmark Tech — repository guide
 
-## Purpose and entry points
-Next.js App Router studio site. Homepage: src/app/page.tsx; portfolio:
-src/app/projects/page.tsx. Shared site components live under src/components/site.
-The @/* alias resolves to src/* (tsconfig.json).
-Homepage and projects consume src/lib/site-content; projects also consumes
-src/lib/case-studies. Inspect those sources before editing portfolio/pricing copy.
-The inquiry endpoint is src/app/api/inquiry/route.ts, which wires the handler
-under src/lib/inquiry and the Resend adapter.
+## Start here
 
-## Commands
-Use npm and package-lock.json. For an isolated inspection install:
-npm ci --ignore-scripts
-Development: npm run dev (default port 3000).
-App checks: npm run lint; npx tsc --noEmit; npm run build.
-Production-build local server: npm run start -- --hostname 127.0.0.1 --port PORT
-Offline inquiry tests (Node 24):
-node --experimental-strip-types --test tests/unit/inquiry.test.ts
-Contact browser suite:
-npx playwright test --config playwright.contact.config.ts
-Navigation browser suite:
-npx playwright test --config playwright.navigation.config.ts
-These are selectable commands, not an instruction to run every suite.
-No npm test or typecheck script is defined; do not invent one.
+This repository serves the Studio website and its Labs case studies, not client
+source or the Marketplace application. Preserve the generated notice above.
+Read the task, check the branch and local changes, and use an isolated checkout
+when needed. Keep unrelated work and approved copy intact.
 
-## Read before changing
-Forms: read docs/contact-hardening.md, the route and affected handler/UI.
-Frontend: inspect the affected site components and selected Playwright config.
-Contact config uses localhost:3106 and Chromium/Firefox/WebKit/iPhone emulation.
-Navigation config uses 127.0.0.1:3150 unless NAVIGATION_BASE_URL overrides it;
-an override skips the local server. Inspect the target before any run.
-Default playwright.config.ts selects tests/e2e and can reuse a port-3000 server
-outside CI. Identify the server and inspect selected tests before using it.
-Routing/SEO: read each affected route's metadata and trace configuration;
-the homepage canonical is intentionally page-scoped.
-Launch: no repo-specific production-audit command was established in this audit;
-inspect the actual configuration and task before proposing deployment checks.
+- Homepage and portfolio: `src/app/page.tsx`, `src/app/projects/page.tsx`,
+  `src/lib/site-content.ts`. Individual project pages use `src/lib/case-studies.ts`.
+  Shared components are in `src/components/site`; `@/*` maps to `src/*`.
+- Labs: `src/app/labs` and `src/lib/labs.ts`. Keep the release switch and image
+  allowlist intact. A Vercel preview intentionally hides Labs; test it locally.
+- Inquiries: `src/components/site/ContactForm.tsx` and
+  `src/app/api/inquiry/route.ts` use the handler in `src/lib/inquiry/handler.ts`.
+  Read the [inquiry guide](docs/contact-hardening.md) before changing either mode.
+- Measurement: browser consent in `src/lib/studio-browser.ts` and server-side
+  reporting in `src/lib/inquiry/measurement.ts` are distinct from email delivery.
+- Routing: inspect each route's metadata, canonical URL and `src/app/sitemap.ts`.
+  Do not inherit a homepage canonical on other pages.
 
-## Project-specific constraints
-Preserve the generated Next.js instruction block above.
-Read the bundled Next.js guides it identifies before application changes.
-Keep approved content in the existing data sources; no fabricated proof/metrics.
-Portfolio pages embed other sites; parent-frame checks do not certify those sites.
-Keep the contact JSON/origin contract and failure-value retention intact.
-The contact limiter is process-local, not distributed or per-user enforcement.
-Accepted/error browser deliveries are intercepted; only invalid/foreign-origin
-requests should reach the local route. Remove provider/address values from
-isolated fixtures; do not rely on an inherited shell or local env file being safe.
+## Local verification
 
-## External services and deeper guidance
-Resend configuration and origin/fallback behavior: docs/contact-hardening.md.
-Variable names: RESEND_API_KEY, CONTACT_EMAIL_TO, RESEND_FROM_EMAIL,
-CONTACT_FORM_ALLOWED_ORIGINS, NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL.
-The NEXT_PUBLIC value is public; never populate it from a private mailbox.
-Service configuration, provider acceptance and inbox receipt are distinct evidence.
-Browser and screenshot procedure: [browser QA guide](docs/browser-qa.md).
-Review instructions:
-https://app.notion.com/p/3e179c71a87e8123bf41d77fdbe05d92
-Task scope and client decisions:
-https://app.notion.com/p/3ca79c71a87e8163a064c744a0b39036
-Core paths, commands and safety notes above remain usable without Notion.
+Use Node 24 and npm with the committed lockfile. Follow the [README](README.md#local-development)
+for installation and startup. For local validation, select the relevant
+[verification commands](README.md#verify-without-sending-an-inquiry) and
+[browser checks](docs/browser-qa.md). Run from the repository root, one server
+at a time. Keep private provider, analytics and deployment settings out of the
+shell and local environment files; use only the specified fixture overrides.
+
+- Static checks: `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+- Unit tests: `node --experimental-strip-types --test tests/unit/*.test.ts`.
+- No `npm test` or `typecheck` script is defined. Inspect the selected Playwright
+  config and its request handling before starting a browser suite.
+
+## Safety boundaries
+
+Preserve the inquiry origin and JSON contracts, draft retention on failure,
+duplicate protection and consent boundaries. Rate limiting is process-local.
+Use synthetic data and mocked delivery. Never put a private mailbox in a
+public fallback. Service configuration, provider acceptance, inbox receipt
+and analytics attribution require different evidence.
+
+Portfolio embeds are separate sites. Parent-frame checks cannot certify them.
+Do not use client data, invented metrics or unapproved assets. A Studio branch
+push can create a Vercel preview. Confirm authorization for previews, merges,
+production changes and live service checks separately.
 
 ## Visual and interaction QA
 
