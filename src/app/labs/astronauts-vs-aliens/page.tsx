@@ -24,7 +24,7 @@ export default function AstronautsCaseStudy() {
           <span aria-hidden="true">/</span>
           <span aria-current="page">{astronauts.title}</span>
         </nav>
-        <p className={styles.kicker}>Engineering case study / 02</p>
+        <p className={styles.kicker}>Engineering case study / 03</p>
         <h1 className={styles.title}>{astronauts.title}</h1>
         <p className={styles.lede}>
           A lane-defense game that began as a 2019 JavaFX team project. I kept the core idea

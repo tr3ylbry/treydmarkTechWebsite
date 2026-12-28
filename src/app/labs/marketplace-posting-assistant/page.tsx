@@ -26,7 +26,7 @@ export default function MarketplaceCaseStudy() {
           <span aria-hidden="true">/</span>
           <span aria-current="page">Marketplace</span>
         </nav>
-        <p className={styles.kicker}>Engineering case study / 04</p>
+        <p className={styles.kicker}>Engineering case study / 02</p>
         <h1 className={styles.title}>{marketplace.title}</h1>
         <p className={styles.lede}>
           One chorus pedal, five places to sell it. I built a listing tool that keeps
@@ -34,8 +34,8 @@ export default function MarketplaceCaseStudy() {
           the seller which ads to check after a sale.
         </p>
         <div className={styles.actions}>
-          <a className={styles.buttonPrimary} href="#sale">Follow the sale</a>
-          <a className={styles.buttonSecondary} href="#engineering">Technical decisions</a>
+          <a className={styles.buttonPrimary} href="#sale">Follow the Sale</a>
+          <a className={styles.buttonSecondary} href="#engineering">Technical Decisions</a>
           <a className={styles.textLink} href={marketplace.source}>Full-stack source on GitHub</a>
         </div>
         <p className={styles.status}>Local application · Sample inventory and simulated services · No live ads</p>

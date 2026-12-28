@@ -31,15 +31,15 @@ export default function LabsPage() {
         </p>
         <div className={styles.actions}>
           <a href={resumePath} className={styles.buttonPrimary}>R&eacute;sum&eacute; (PDF)</a>
-          <a href={githubProfile} className={styles.buttonSecondary}>GitHub profile</a>
+          <a href={githubProfile} className={styles.buttonSecondary}>GitHub Profile</a>
         </div>
       </section>
 
       <nav aria-label="Jump to projects" className={styles.projectLinks}>
         <a href="#house-title">{house.title}</a>
+        <a href="#marketplace-title">Marketplace</a>
         <a href="#featured-title">{astronauts.title}</a>
         <a href="#trivia-title">{browserTrivia.title}</a>
-        <a href="#marketplace-title">Marketplace</a>
       </nav>
 
       <section className={styles.project} aria-labelledby="house-title">
@@ -58,9 +58,25 @@ export default function LabsPage() {
         <ProjectCapture still={house.image} overview eager />
       </section>
 
+      <section className={styles.project} aria-labelledby="marketplace-title">
+        <div>
+          <p className={styles.kicker}>02 / Full-stack application</p>
+          <h2 id="marketplace-title" tabIndex={-1} className={styles.featureTitle}>{marketplace.title}</h2>
+          <p className={styles.description}>
+            A musician sells a pedal. Which ads are still up? Follow one listing across five
+            destinations, from the first draft to the last reminder.
+          </p>
+          <div className={styles.actions}>
+            <Link href={marketplace.path} prefetch={false} className={styles.buttonPrimary}>Marketplace case study</Link>
+            <a href={marketplace.source} className={styles.textLink}>Full-stack source</a>
+          </div>
+        </div>
+        <ProjectCapture still={marketplace.image} overview />
+      </section>
+
       <section className={styles.project} aria-labelledby="featured-title">
         <div>
-          <p className={styles.kicker}>02 / Browser game</p>
+          <p className={styles.kicker}>03 / Browser game</p>
           <h2 id="featured-title" tabIndex={-1} className={styles.featureTitle}>{astronauts.title}</h2>
           <p className={styles.description}>
             Defend six lanes with a limited budget. I rebuilt our Java team project in TypeScript,
@@ -76,7 +92,7 @@ export default function LabsPage() {
 
       <section className={styles.project} aria-labelledby="trivia-title">
         <div>
-          <p className={styles.kicker}>03 / Information retrieval</p>
+          <p className={styles.kicker}>04 / Information retrieval</p>
           <h2 id="trivia-title" tabIndex={-1} className={styles.featureTitle}>{browserTrivia.title}</h2>
           <p className={styles.description}>{browserTrivia.summary}</p>
           <div className={styles.actions}>
@@ -85,22 +101,6 @@ export default function LabsPage() {
           </div>
         </div>
         <ProjectCapture still={browserTrivia.capture} overview />
-      </section>
-
-      <section className={styles.project} aria-labelledby="marketplace-title">
-        <div>
-          <p className={styles.kicker}>04 / Full-stack application</p>
-          <h2 id="marketplace-title" tabIndex={-1} className={styles.featureTitle}>{marketplace.title}</h2>
-          <p className={styles.description}>
-            A musician sells a pedal. Which ads are still up? Follow one listing across five
-            destinations, from the first draft to the last reminder.
-          </p>
-          <div className={styles.actions}>
-            <Link href={marketplace.path} prefetch={false} className={styles.buttonPrimary}>Marketplace case study</Link>
-            <a href={marketplace.source} className={styles.textLink}>Full-stack source</a>
-          </div>
-        </div>
-        <ProjectCapture still={marketplace.image} overview />
       </section>
     </>
   );

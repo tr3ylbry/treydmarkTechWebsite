@@ -8,9 +8,9 @@ const fullStack = "https://github.com/tr3ylbry/MarketplacePostingApp/tree/25f843
 
 const studies = [
   ["/labs/home-digital-twin", "https://house.treydmarktech.com/demo/"],
+  [marketplace, fullStack],
   ["/labs/astronauts-vs-aliens", "https://expedition.treydmarktech.com/expedition/rc.4/?from=labs"],
   ["/labs/treydmark-trivia", "https://trivia.treydmarktech.com/labs/trivia/v1.0.0-rc.2/"],
-  [marketplace, fullStack],
 ] as const;
 
 test("Labs discovery and server-rendered content follow the release switch", async ({ request }) => {
@@ -58,6 +58,23 @@ test("only approved screenshots can be read, never the runtime or private drafts
   }
 });
 
+test("Labs lists Marketplace second, before both games, in navigation and case studies", async ({ page }) => {
+  test.skip(!enabled, "The release gate is covered by the server checks");
+  await page.goto("/labs");
+  const jumps = page.getByRole("navigation", { name: "Jump to projects" }).getByRole("link");
+  await expect(jumps).toHaveText(["House Assistant", "Marketplace", "Astronauts vs Aliens", "Treydmark Trivia"]);
+  await expect(page.getByRole("link", { name: "GitHub Profile", exact: true })).toHaveCount(2);
+  const projects = page.locator("main section:has(h2)");
+  await expect(projects).toHaveCount(studies.length);
+  for (const [index, [path]] of studies.entries()) {
+    const project = projects.nth(index);
+    const id = await project.getByRole("heading", { level: 2 }).getAttribute("id");
+    await expect(jumps.nth(index)).toHaveAttribute("href", `#${id}`);
+    await expect(project.locator("p").first()).toHaveText(new RegExp(`^0${index + 1} /`));
+    await expect(project.locator(`a[href="${path}"]`)).toBeVisible();
+  }
+});
+
 test("Marketplace links to a pinned local walkthrough, not a hosted seller account", async ({ page }) => {
   test.skip(!enabled, "The release gate is covered by the server checks");
   await page.goto("/labs");
@@ -67,7 +84,9 @@ test("Marketplace links to a pinned local walkthrough, not a hosted seller accou
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketplace Posting Assistant");
   await expect(page.getByRole("link", { name: "Full-stack source on GitHub" })).toHaveAttribute("href", fullStack);
   await expect(page.getByText(/Sample inventory and simulated services/)).toBeVisible();
-  await page.getByRole("link", { name: "Technical decisions" }).press("Enter");
+  await page.getByRole("link", { name: "Follow the Sale", exact: true }).press("Enter");
+  await expect(page.locator("#sale")).toBeFocused();
+  await page.getByRole("link", { name: "Technical Decisions", exact: true }).press("Enter");
   await expect(page.locator("#engineering")).toBeFocused();
   const images = page.locator("article figure img");
   await expect(images).toHaveCount(3);

@@ -28,7 +28,7 @@ export default function LabsLayout({ children }: { children: ReactNode }) {
           <nav className={styles.actions} aria-label="Professional links">
             <Link href="/#contact" prefetch={false} className={styles.textLink}>Contact Trey</Link>
             <a href={resumePath} className={styles.textLink}>R&eacute;sum&eacute; (PDF)</a>
-            <a href={githubProfile} className={styles.textLink}>GitHub profile</a>
+            <a href={githubProfile} className={styles.textLink}>GitHub Profile</a>
           </nav>
         </div>
       </footer>

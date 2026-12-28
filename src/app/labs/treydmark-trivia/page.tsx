@@ -21,7 +21,7 @@ export default function BrowserTrivia() {
           <span aria-hidden="true">/</span>
           <span aria-current="page">{game.title}</span>
         </nav>
-        <p className={styles.kicker}>Engineering case study / 03</p>
+        <p className={styles.kicker}>Engineering case study / 04</p>
         <h1 className={styles.title}>{game.title}</h1>
         <p className={styles.lede}>{game.summary}</p>
         <div className={styles.actions}>
