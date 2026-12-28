@@ -25,7 +25,10 @@ async function expectDismissed(page: Page) {
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveCSS("outline-style", "solid");
-  expect(await toggle.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+  // Firefox may keep pointer modality after Escape. Check the rendered ring itself.
+  await expect(toggle).toHaveCSS("outline-width", "2px");
+  await expect(toggle).toHaveCSS("outline-offset", "4px");
+  await expect(toggle).toHaveCSS("outline-color", "rgba(230, 184, 162, 0.5)");
 }
 
 test.beforeEach(async ({ context }) => guardRequests(context));
@@ -69,7 +72,7 @@ for (const path of ["/", "/projects"]) {
   test(`${path}: Escape restores focus without scrolling the page`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);
-    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
     const toggle = page.getByRole("button", { name: /navigation menu/ });
     await toggle.click();
     await leaveFocusOnBody(page);
@@ -156,10 +159,11 @@ for (const path of ["/", "/projects"]) {
 
   test(`${path}: every pointer-activated menu link closes and reaches its destination`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
+    // Run the self-link last: its URL already matches before WebKit finishes navigating.
     for (const [label, href] of [
-      ["Work", "/projects"], ["About", "/#about"], ["Services", "/#services"],
+      ["About", "/#about"], ["Services", "/#services"],
       ["Process", "/#process"], ["Pricing", "/#pricing"], ["Contact", "/#contact"],
-      ["Start a Project", "/#contact"],
+      ["Start a Project", "/#contact"], ["Work", "/projects"],
     ]) {
       await page.goto(path);
       const toggle = page.getByRole("button", { name: /navigation menu/ });

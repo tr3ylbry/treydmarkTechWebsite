@@ -14,7 +14,12 @@ function formatOptionalValue(value: string) {
 }
 
 export function getInquiryEmailHtml(payload: InquiryPayload) {
-  const rows = [
+  const intro = payload.kind === "introduction";
+  const rows = intro ? [
+    ["Name", payload.name],
+    ["Email", payload.email],
+    ["Discussion topic", formatOptionalValue(payload.message)],
+  ] : [
     ["Name", payload.name],
     ["Email", payload.email],
     ["Phone", formatOptionalValue(payload.phone)],
@@ -49,7 +54,7 @@ export function getInquiryEmailHtml(payload: InquiryPayload) {
             Treydmark Tech
           </p>
           <h1 style="margin:0;font-size:28px;line-height:1.2;color:#f5f5f2;">
-            New website inquiry
+            ${intro ? "15-minute introduction request · reply to arrange a time" : "New website inquiry"}
           </h1>
         </div>
         <table style="width:100%;border-collapse:collapse;">
@@ -61,6 +66,14 @@ export function getInquiryEmailHtml(payload: InquiryPayload) {
 }
 
 export function getInquiryEmailText(payload: InquiryPayload) {
+  if (payload.kind === "introduction") {
+    return [
+      "15-minute introduction request · reply to arrange a time",
+      `Name: ${payload.name}`,
+      `Email: ${payload.email}`,
+      `Discussion topic: ${formatOptionalValue(payload.message)}`,
+    ].join("\n");
+  }
   return [
     "New Treydmark Tech inquiry",
     "",

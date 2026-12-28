@@ -9,7 +9,7 @@ test.beforeEach(async({page})=>{
   });
 });
 
-for(const path of ['/','/projects'])for(const width of [320,375,639,640,768,1024,1440]){
+for(const path of ['/','/projects'])for(const width of [320,375,639,640,768,1023,1024,1440]){
   test(`${path} ${width}px single browser shell and responsive previews`,async({page},info)=>{
     await page.setViewportSize({width,height:900});await page.goto(path);
     const shells=page.locator('.browser-preview-shell');await expect(shells).toHaveCount(path==='/'?2:6);
@@ -40,7 +40,34 @@ for(const path of ['/','/projects'])for(const width of [320,375,639,640,768,1024
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     const articles=page.locator('main article').filter({has:page.locator('.browser-preview-shell')});
-    if(path==='/projects'&&width>=1024){const a=(await articles.nth(1).boundingBox())!,b=(await articles.nth(2).boundingBox())!;expect(Math.abs(a.y-b.y)).toBeLessThan(2);expect(a.x+a.width).toBeLessThanOrEqual(b.x);}
+    if (path === '/projects') {
+      await expect(articles.locator('h2')).toHaveText([
+        'Luxe Realty Photography', 'Sell With Casey James', 'Jorge Pensky Tennis Academy',
+        'The Brassanovas', 'Heart of the Matter School of Music', 'Hondo’s Handyman',
+      ]);
+      // Layout offsets ignore the cards' hover and entrance transforms.
+      const cards = await articles.evaluateAll(nodes => nodes.map(node => {
+        const card = node as HTMLElement;
+        return { x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth };
+      }));
+      const rows = width >= 1024 ? [[0], [1, 2], [3], [4, 5]] : cards.map((_, i) => [i]);
+      const gridWidth = await articles.first().evaluate(card => card.parentElement!.clientWidth);
+      let previousTop = -1;
+      for (const [first, second] of rows) {
+        const left = cards[first];
+        expect(left.y).toBeGreaterThan(previousTop);
+        previousTop = left.y;
+        if (second === undefined) {
+          expect(left.width).toBe(gridWidth);
+        } else {
+          const right = cards[second];
+          expect(right.y).toBe(left.y);
+          expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+          expect(Math.abs(right.width - left.width)).toBeLessThanOrEqual(1);
+          expect(Math.abs(right.x + right.width - left.x - gridWidth)).toBeLessThanOrEqual(1);
+        }
+      }
+    }
     await shells.first().evaluate(shell=>window.scrollTo({top:shell.getBoundingClientRect().top+scrollY-100,behavior:'instant'}));
     await shells.first().screenshot({path:info.outputPath(`shell-${width}-paused.png`)});
     if(width>=640){

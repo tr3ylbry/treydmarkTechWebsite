@@ -14,6 +14,44 @@ function harness(result: unknown = { data: { id: 'synthetic-acceptance' }, error
   return { handle, sent };
 }
 
+test('flags direct solicitation pitches without dropping or rerouting the inquiry', async () => {
+  for (const message of [
+    'Renew your search index listing now at example.live',
+    'Hello team, renew your search index listing now at example.live',
+    'Hi there! We offer SEO services to improve your rankings.',
+    'Hi Trey, renew your search index listing at example.live',
+    'Hello, Treydmark team, we offer SEO services to improve your rankings.',
+    'Renew your search index listing now at example.pro',
+    'We offer professional SEO services to improve your website rankings',
+  ]) {
+    const { handle, sent } = harness();
+    const response = await handle(request({ ...valid, message }));
+    assert.equal(response.status, 200);
+    assert.equal(sent.length, 1);
+    const email = sent[0] as { subject: string; to: string[]; replyTo: string; text: string };
+    assert.equal(email.subject, '[Possible Solicitation] New Treydmark Tech inquiry');
+    assert.deepEqual(email.to, ['owner@example.test']);
+    assert.equal(email.replyTo, valid.email);
+    assert.ok(email.text.includes(message));
+  }
+});
+
+test('preserves genuine inquiries with solicitation language and uncommon domains', async () => {
+  for (const message of [
+    'We offer professional SEO services to improve your website rankings, but we need a new website ourselves.',
+    'We offer SEO services but need a redesign for our agency at example.live.',
+    'Hello team, we offer SEO services to improve your rankings but we need a new site.',
+    'Someone sent us a search index renewal pitch for example.pro. Can you help migrate our website?',
+    'I would like more information. Please contact me by email.',
+    'Hi Trey, can you help us renew our search index listing at example.live?',
+  ]) {
+    const { handle, sent } = harness();
+    assert.equal((await handle(request({ ...valid, message }))).status, 200);
+    assert.equal(sent.length, 1);
+    assert.equal((sent[0] as { subject: string }).subject, 'New Treydmark Tech inquiry');
+  }
+});
+
 test('legitimate inquiries retain escaped HTML, explicit text, fixed addressing and reply-to', async () => {
   const { handle, sent } = harness();
   const payload = { ...valid, name: `Ana & <Team> "Synthetic"`, message: 'Necesito una web para suscripciones mensuales.\nhttps://example.pro <img src=x onerror=alert(1)>', website: 'https://example.live/path', phone: '', budget: 'Not sure yet' };
@@ -142,4 +180,26 @@ test('concurrency guard limits active operations and releases slots after comple
   while (finish.length < 4) await new Promise(resolve => setImmediate(resolve));
   finish[3]({ data: { id: 'synthetic' } });
   assert.equal((await afterCompletion).status, 200);
+});
+
+test("introduction: strict short schema, optional escaped topic and one accepted lead", async () => {
+  const intro = { kind: "introduction", name: valid.name, email: valid.email };
+  const {handle, sent} = harness();
+  for (const bad of [{name:" "},{email:"bad"},{message: "x".repeat(501)}, {phone:"5555555"},
+    {budget:"Not sure yet"}, {kind:"other"}, {companyWebsite:"trap"}, {message:null}]) {
+    assert.equal((await handle(request({...intro,...bad}))).status, 400);
+  }
+  assert.equal(sent.length, 0);
+  assert.equal((await handle(request(intro))).status, 200);
+  assert.equal((await handle(request({...intro,message:"<quote>"}))).status, 200);
+  assert.equal(sent.length, 2);
+  const email = sent[1] as {subject:string;html:string;text:string;replyTo:string};
+  assert.match(email.html,/&lt;quote&gt;/);
+  assert.match(email.text,/<quote>/);
+  assert.doesNotMatch(email.text,/Budget/);
+  assert.match(email.subject,/introduction/);
+  assert.equal(email.replyTo,valid.email);
+  for (const failure of [{ data: {id:" "} },{error:{}},new Error("offline")]) {
+    assert.equal((await harness(failure).handle(request(intro))).status,502);
+  }
 });
