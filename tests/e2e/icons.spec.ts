@@ -9,7 +9,7 @@ for (const path of ["/", "/projects"]) {
       return route.continue();
     });
     await page.goto(path);
-    await expect(page).toHaveTitle(path === "/projects" ? "Projects | Treydmark Tech" : "Treydmark Tech | Modern Websites, Branding & SEO");
+    await expect(page).toHaveTitle(path === "/projects" ? "Projects | Treydmark Tech" : "Tucson Web Design & Development | Treydmark Tech");
     const icons = await page.locator('head link[rel="icon"]').evaluateAll(links => links.map(link => ({
       href: link.getAttribute("href"), sizes: link.getAttribute("sizes"), type: link.getAttribute("type"),
     })));

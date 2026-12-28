@@ -1,6 +1,42 @@
-# Safari favicon candidate — December 1, 2026
+# Safari favicon review
 
-Draft only. **Not ready for release:** the transparent peach mark is faint in an inactive tab against light Safari chrome. Production remains at 965711f. No merge or production deployment is authorized by this change.
+## Revised candidate: December 28, 2026
+
+**Draft.** Tested the full PR patch on Studio `cf4b6e8`. The tab artwork uses
+the original three paths with a copper edge around the peach fill. The regular
+icons have transparent corners. The Apple touch icon retains an opaque matte,
+and the separate Safari pinned mask is byte-for-byte unchanged. The icon test
+expects the current Tucson homepage title; this PR does not change page titles.
+
+The raster test composites the PNGs onto light and dark backgrounds. It requires
+at least 15% of pixels to reach a 2:1 luminance ratio against each swatch. This
+is a regression guard for this mark, not an accessibility or native browser claim.
+
+| PNG | Light (#e8e8e8), old PR to revised | Dark (#303030), old PR to revised |
+| --- | --- | --- |
+| 16px | 0 to 52 pixels | 60 to 64 pixels |
+| 32px | 0 to 213 pixels | 186 to 192 pixels |
+
+The new check fails on the original PR PNGs and passes after regeneration.
+Regeneration, lint, TypeScript, 30 unit tests, a local production build and
+33 Chromium/Firefox/WebKit cases (icons, canonical links and Labs) passed.
+In a regular, active dark Safari tab the local Labs build showed the revised
+mark without the black tile.
+
+Before release, verify the revised art in **inactive light Safari tabs**, then
+check the remaining active/inactive, Private and newly pinned tab states in
+both appearances. Do not infer native behavior from the raster test. After
+separate release approval, check both domains and fresh versus cached tabs.
+Do not clear browsing data.
+
+---
+
+## Historical evidence: December 1, 2026
+
+The inventory, screenshots, measurements and results below are from the
+original peach-only candidate (`133f5dd`), not the revision above.
+
+The initial draft was blocked: the transparent peach mark was faint in an inactive tab against light Safari chrome. The production comparison used 965711f.
 
 ## Diagnosis and inventory
 

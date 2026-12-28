@@ -35,6 +35,32 @@ test("16px and 32px raster fallbacks retain transparent surroundings and visible
   }
 });
 
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(channel => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+test("small tab art remains distinguishable on light and dark chrome swatches", async () => {
+  // Raster regression guard, not a measurement of native tab rendering.
+  for (const size of [16, 32]) {
+    const png = await asset(`favicon-${size}x${size}.png`);
+    for (const background of ["#e8e8e8", "#303030"]) {
+      const data = await sharp(png).flatten({ background }).raw().toBuffer();
+      const base = luminance([...data.subarray(0, 3)]);
+      let distinct = 0;
+      for (let offset = 0; offset < data.length; offset += 3) {
+        const ink = luminance([...data.subarray(offset, offset + 3)]);
+        const ratio = (Math.max(ink, base) + 0.05) / (Math.min(ink, base) + 0.05);
+        if (ratio >= 2) distinct++;
+      }
+      assert.ok(distinct >= size * size * 0.15, `${size}px on ${background}: ${distinct} pixels at 2:1`);
+    }
+  }
+});
+
 test("ICO resolutions are complete and its tab entries exactly match the PNG fallbacks", async () => {
   const ico = await asset("favicon.ico");
   assert.equal(ico.readUInt16LE(0), 0);

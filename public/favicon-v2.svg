@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Exact existing monogram paths; 90% canvas width, optically centered. -->
+  <!-- Preserve the monogram paths. A copper edge supports the peach fill on light tabs. -->
   <g transform="translate(25.6 28.953) scale(0.9581793738)">
 <g transform="translate(-21.045694,498.781229) scale(0.100000,-0.100000)"
-fill="#E6B8A2" stroke="none">
+fill="#E6B8A2" stroke="#9B5537" stroke-width="150" stroke-linejoin="round">
 <path d="M441 4969 c-87 -28 -177 -116 -210 -204 -31 -82 -26 -206 12 -280 31
 -62 112 -139 175 -168 71 -32 198 -30 272 4 65 30 121 76 150 125 l22 34 1751
 0 1752 0 35 -47 c127 -173 378 -189 523 -34 70 75 90 121 95 223 4 80 2 92
