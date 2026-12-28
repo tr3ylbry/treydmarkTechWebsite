@@ -1,0 +1,58 @@
+[
+  {
+    "version": "Before",
+    "size": 16,
+    "bounds": [
+      1,
+      1,
+      15,
+      15
+    ],
+    "visible_painted_pixels": 49,
+    "paint_pct": 19.14,
+    "width_pct": 87.5,
+    "height_pct": 87.5
+  },
+  {
+    "version": "Candidate",
+    "size": 16,
+    "bounds": [
+      1,
+      1,
+      15,
+      15
+    ],
+    "visible_painted_pixels": 64,
+    "paint_pct": 25.0,
+    "width_pct": 87.5,
+    "height_pct": 87.5
+  },
+  {
+    "version": "Before",
+    "size": 32,
+    "bounds": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "visible_painted_pixels": 149,
+    "paint_pct": 14.55,
+    "width_pct": 93.75,
+    "height_pct": 93.75
+  },
+  {
+    "version": "Candidate",
+    "size": 32,
+    "bounds": [
+      1,
+      2,
+      31,
+      30
+    ],
+    "visible_painted_pixels": 190,
+    "paint_pct": 18.55,
+    "width_pct": 93.75,
+    "height_pct": 87.5
+  }
+]
