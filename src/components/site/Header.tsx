@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { navItems } from "@/lib/site-content";
+import { NavigationLink } from "./NavigationLink";
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -49,22 +50,22 @@ export function Header() {
 
         <div className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (
-            <Link
+            <NavigationLink
               key={item.href}
               href={item.href}
               className="text-sm text-[#A1A1AA] transition hover:text-[#F5F5F2]"
             >
               {item.label}
-            </Link>
+            </NavigationLink>
           ))}
         </div>
 
-        <Link
+        <NavigationLink
           href="/#contact"
           className="interactive-button hidden rounded-full bg-[#E6B8A2] px-5 py-3 text-sm font-semibold text-[#0B0B0C] shadow-[0_0_28px_rgba(230,184,162,0.16)] hover:bg-[#F1C8B8] lg:inline-flex"
         >
           Start a Project
-        </Link>
+        </NavigationLink>
 
         <div className="relative lg:hidden">
           <button
@@ -102,22 +103,22 @@ export function Header() {
               className="absolute right-0 mt-4 max-h-[calc(100dvh-6rem)] w-64 scroll-py-3 overflow-y-auto overscroll-contain rounded-lg border border-white/10 bg-[#111113] p-3 shadow-[0_18px_50px_rgba(0,0,0,0.42),0_0_24px_rgba(230,184,162,0.055)]"
             >
               {navItems.map((item) => (
-                <Link
+                <NavigationLink
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="block rounded-md px-3 py-3 text-sm text-[#D9D9D6] transition hover:bg-white/[0.04] hover:text-[#F5F5F2]"
                 >
                   {item.label}
-                </Link>
+                </NavigationLink>
               ))}
-              <Link
+              <NavigationLink
                 href="/#contact"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="interactive-button mt-2 flex items-center justify-center rounded-md bg-[#E6B8A2] px-4 py-3 text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8]"
               >
                 Start a Project
-              </Link>
+              </NavigationLink>
             </div>
           ) : null}
         </div>

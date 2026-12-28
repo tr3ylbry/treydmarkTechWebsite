@@ -1,3 +1,5 @@
+export const studioEmail = "info@treydmarktech.com";
+
 export const navItems = [
   { label: "Work", href: "/projects" },
   { label: "About", href: "/#about" },
@@ -17,22 +19,24 @@ export const trustPoints = [
 export const servicePreviews = [
   {
     title: "Business Websites",
+    href: "/services/website-redesign",
+    linkText: "Explore Redesigns and Migrations",
     description:
-      "Focused marketing sites that present the offer and guide visitors toward the next step.",
+      "Show customers what you do, what it costs and how to get started.",
     features: [
-      "Responsive Page Systems",
-      "Conversion-Focused Structure",
-      "SEO-Conscious Foundations",
+      "Custom responsive design",
+      "Redesigns and migrations",
     ],
   },
   {
     title: "Booking & Lead Capture",
+    href: "/services/inquiry-and-booking",
+    linkText: "Compare Inquiry and Booking Options",
     description:
-      "Connected paths from initial interest to a booked conversation.",
+      "Let customers book a time or send the details you need for a quote.",
     features: [
-      "Multi-Step Inquiry Forms",
-      "Scheduling Integrations",
-      "Lead Routing & Follow-Up",
+      "Inquiry forms and routing",
+      "Scheduling integrations",
     ],
   },
   {
@@ -77,6 +81,8 @@ export const servicePreviews = [
   },
 ];
 
+export const luxeSouthernArizonaUrl = "https://luxerealtyphotography.com/southern-arizona";
+
 export const portfolioProjects = [
   {
     slug: "luxe-realty-photography",
@@ -88,7 +94,7 @@ export const portfolioProjects = [
     tone: "Luxury • Media • Conversion",
     href: "https://luxerealtyphotography.com/",
     liveUrl: "https://luxerealtyphotography.com/",
-    iframeUrl: "https://luxerealtyphotography.com/southern-arizona",
+    iframeUrl: luxeSouthernArizonaUrl,
     mobilePreviewImage:
       "/portfolio/luxe-realty-photography-mobile-preview.jpg",
     featured: true,
@@ -117,7 +123,7 @@ export const portfolioProjects = [
     tone: "Coaching • Programs • Enrollment",
     href: "https://jorgepenskytennisacademy.com/",
     liveUrl: "https://jorgepenskytennisacademy.com/",
-    iframeUrl: "https://jorgepenskytennisacademy.com/",
+    iframeUrl: "https://www.jorgepenskytennisacademy.com/",
     mobilePreviewImage: "/portfolio/jorge-pensky-tennis-academy-mobile-preview.jpg",
     featured: false,
   },
@@ -249,6 +255,7 @@ export const modernizationServices = [
   {
     name: "Minor Refresh",
     startingAt: "Starting at $1,000",
+    example: "Keep your current site. For example, simplify the services page and make the quote button easier to find on a phone.",
     goodFor:
       "Existing sites that need visual, content, or responsive improvements.",
     positioning:
@@ -263,6 +270,7 @@ export const modernizationServices = [
   {
     name: "Major Redesign / Migration",
     startingAt: "Starting at $3,000",
+    example: "Rebuild around how customers choose a service. For example, move off Squarespace and give each location its own booking path.",
     goodFor:
       "Outdated sites that need a full redesign, platform migration, or structural rebuild.",
     positioning:
@@ -318,7 +326,7 @@ export const growthPlans = [
     bestFor:
       "Teams that need recurring development, new features, and faster iteration.",
     positioning:
-      "A closer working relationship for ongoing product and website work.",
+      "Inquiry only. We’ll confirm scope and availability before scheduling ongoing development.",
     features: [
       "Everything in Growth Care",
       "Ongoing Development",

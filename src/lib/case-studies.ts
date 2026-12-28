@@ -1,4 +1,4 @@
-import { portfolioProjects, type PortfolioProject } from "./site-content";
+import { luxeSouthernArizonaUrl, portfolioProjects, type PortfolioProject } from "./site-content";
 
 type CaseStudyMedia = {
   src: `/portfolio/case-studies/${string}.webp`;
@@ -11,6 +11,20 @@ export type CaseStudyImage = CaseStudyMedia & {
   caption: string;
 };
 
+type HomepageCapture = {
+  desktop: Omit<CaseStudyMedia, "alt">;
+  mobile: Omit<CaseStudyMedia, "alt">;
+  alt: string;
+  platform: string;
+  caption: string;
+};
+
+export type HomepageComparison = {
+  liveUrl: string;
+  before: HomepageCapture;
+  after: HomepageCapture;
+};
+
 type CaseStudyContent = {
   headline: string;
   description: string;
@@ -19,6 +33,7 @@ type CaseStudyContent = {
   result: string;
   services: readonly string[];
   hero: CaseStudyImage;
+  homepageComparison?: HomepageComparison;
   details: readonly CaseStudyImage[];
   comparison?: {
     images: readonly [CaseStudyMedia, CaseStudyMedia];
@@ -29,15 +44,23 @@ type CaseStudyContent = {
 
 type ProjectSlug = PortfolioProject["slug"];
 
+const luxeHomepage = {
+  src: "/portfolio/case-studies/luxe-home-after-desktop.webp",
+  width: 1440,
+  height: 900,
+  alt: "Luxe’s Southern Arizona homepage shows the Tucson skyline, booking and featured listings above a row of partner logos.",
+  caption: "Southern Arizona agents can book a shoot or browse featured listings right from the homepage.",
+} as const;
+
 const studies = {
   "luxe-realty-photography": {
     headline: "A website built around two markets",
     description: "See how Treydmark Tech moved Luxe Realty Photography off Squarespace and built a two-market website with regional booking and self-managed featured listings.",
-    challenge: "Luxe creates photography, video, and marketing media for real estate listings in Southern Arizona and the Phoenix area. Its former Squarespace site needed to make it easier for agents to find local work and book in the right market. Luxe also needed to keep useful existing links working and update its featured work as new properties were photographed.",
+    challenge: "The former Squarespace homepage led with a general Book Now call to action. Luxe wanted visitors in Southern Arizona and Phoenix to find work from their own market and get to booking, while keeping useful existing links and making featured listings easier to update.",
     approach: [
       {
         title: "Two markets, one website",
-        text: "Visitors choose Southern Arizona or Phoenix, then see featured work and a booking path for that market. Both regions share the same visual system and services page. Editorial layouts give photography and motion room to tell the story, while the booking path continues into Luxe’s existing Aryeo workflow. Relevant Squarespace addresses redirect to their new equivalents.",
+        text: "The Next.js rebuild starts with a market choice. Southern Arizona and Phoenix have their own landing pages and featured work, with shared services and booking through Luxe's existing Aryeo workflow. Targeted redirects take visitors from relevant Squarespace URLs to their new equivalents.",
       },
       {
         title: "A portfolio Luxe can keep current",
@@ -46,10 +69,23 @@ const studies = {
     ],
     result: "Agents can find regional examples, see what Luxe offers, and reach the right booking path from the same website. Luxe can update each market’s portfolio independently without maintaining two sites or waiting for a developer to publish a gallery.",
     services: ["Website redesign and migration", "Multi-market navigation", "Sanity publishing", "Aryeo booking integration"],
-    hero: {
-      src: "/portfolio/case-studies/luxe-markets.webp", width: 1425, height: 810,
-      alt: "Luxe Realty Photography’s website offers Southern Arizona and Phoenix as two market choices.",
-      caption: "The website opens with a choice of market, so agents see the work and booking path relevant to them.",
+    hero: luxeHomepage,
+    homepageComparison: {
+      liveUrl: luxeSouthernArizonaUrl,
+      before: {
+        desktop: { src: "/portfolio/case-studies/luxe-home-before-desktop.webp", width: 1440, height: 900 },
+        mobile: { src: "/portfolio/case-studies/luxe-home-before-mobile.webp", width: 390, height: 844 },
+        alt: "The former Luxe homepage opens with a property photograph and a general Book Now button.",
+        platform: "Squarespace homepage",
+        caption: "The former homepage led with Luxe's photography and a general booking link.",
+      },
+      after: {
+        desktop: luxeHomepage,
+        mobile: { src: "/portfolio/case-studies/luxe-home-after-mobile.webp", width: 390, height: 844 },
+        alt: luxeHomepage.alt,
+        platform: "Southern Arizona homepage",
+        caption: luxeHomepage.caption,
+      },
     },
     details: [
       {
@@ -58,7 +94,7 @@ const studies = {
         caption: "On mobile, booking and featured listings are available directly from the market homepage.",
       },
     ],
-    liveDetail: { href: "https://luxerealtyphotography.com/southern-arizona", label: "Explore the Southern Arizona site" },
+    liveDetail: { href: luxeSouthernArizonaUrl, label: "Explore the Southern Arizona Site" },
   },
   "jorge-pensky-tennis-academy": {
     headline: "One academy website, two languages",
@@ -101,7 +137,7 @@ const studies = {
         caption: "The language switch is available on mobile, too. Here, Programas is open in Spanish.",
       },
     ],
-    liveDetail: { href: "https://www.jorgepenskytennisacademy.com/es/programas", label: "Explore the Spanish programs page" },
+    liveDetail: { href: "https://www.jorgepenskytennisacademy.com/es/programas", label: "Explore the Spanish Programs Page" },
   },
   "the-brassanovas": {
     headline: "Stage energy, without a second calendar to maintain",
@@ -131,7 +167,7 @@ const studies = {
         caption: "A captured mobile view of an individual show date from the band’s recurring calendar.",
       },
     ],
-    liveDetail: { href: "https://thebrassanovas.com/shows", label: "See the live show calendar" },
+    liveDetail: { href: "https://thebrassanovas.com/shows", label: "See the Live Show Calendar" },
   },
 } as const satisfies Partial<Record<ProjectSlug, CaseStudyContent>>;
 

@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+body:has(:focus-visible) .studio-notice:not(:focus-within),
+body:has(#mobile-navigation-menu) .studio-notice {
+  position: static;
+}
+
+.studio-notice :focus-visible {
+  outline: 2px solid #e6b8a2;
+  outline-offset: 3px;
+}
+
 :root {
   --background: #0b0b0c;
   --foreground: #f5f5f2;
@@ -125,6 +135,8 @@ summary::-webkit-details-marker {
     0 0 28px rgba(230, 184, 162, 0.14);
 }
 
+/* Firefox can retain pointer focus after Escape without matching :focus-visible. */
+.interactive-button[aria-controls="mobile-navigation-menu"][aria-expanded="false"]:focus,
 .interactive-button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;

@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
     return route.continue();
   });
   await page.goto("/");
+  await expect(page.locator("#service-trigger")).toBeEnabled();
 });
 
 for (const [index, field] of fields.entries()) {
@@ -111,6 +112,19 @@ test("open dropdown follows its trigger when the page scrolls", async ({ page })
     const button = document.querySelector("#service-trigger")!.getBoundingClientRect();
     return panel.top >= 0 && panel.bottom <= innerHeight && (Math.abs(panel.top - button.bottom - 8) < 1 || Math.abs(button.top - panel.bottom - 8) < 1);
   })).toBe(true);
+});
+
+test("a root press before a selection does not dismiss the menu, but an outside press does", async ({ page }) => {
+  const trigger = page.locator("#service-trigger");
+  await trigger.click();
+  await page.locator("html").dispatchEvent("mousedown");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("option", { name: "Growth Website", exact: true }).click();
+  await expect(trigger).toContainText("Growth Website");
+  await trigger.click();
+  await page.locator("#message").click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toContainText("Growth Website");
 });
 
 test("emulated touch still chooses every required dropdown", async ({ browser, baseURL }) => {

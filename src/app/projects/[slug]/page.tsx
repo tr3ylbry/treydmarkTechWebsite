@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CaseStudyHomepageComparison } from "@/components/site/CaseStudyHomepageComparison";
+import { StudyLink, StudyReturn } from "@/components/site/CaseStudyNavigation";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { caseStudies, getCaseStudy, type CaseStudyImage } from "@/lib/case-studies";
@@ -71,22 +73,22 @@ export default async function CaseStudyPage({ params }: Props) {
       <main id="main-content" className="mx-auto w-full max-w-7xl px-5 pb-16 pt-28 sm:px-8 sm:pb-24 sm:pt-32 lg:px-10">
         <article aria-labelledby="case-study-title">
           <div className="pb-8 sm:pb-11">
-            <nav aria-label="Breadcrumb">
-              <Link href="/projects" className={textLink}>
-                <span aria-hidden="true">←</span> All projects
-              </Link>
-            </nav>
+            <StudyReturn className={textLink} />
             <p className={`mt-5 ${eyebrow}`}>{project.title}</p>
             <h1 id="case-study-title" className="mt-3 max-w-4xl text-[clamp(2.25rem,6vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-balance">
               {content.headline}
             </h1>
             <p className={`mt-5 max-w-[62ch] ${body}`}>{project.summary}</p>
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className={`mt-5 ${secondaryButton}`}>
+            <a href={content.homepageComparison?.liveUrl ?? project.href} target="_blank" rel="noopener noreferrer" className={`mt-5 ${secondaryButton}`}>
               Visit Website <span className="ml-2" aria-hidden="true">↗</span>
             </a>
           </div>
 
-          <CaseStudyFigure image={content.hero} primary />
+          {content.homepageComparison ? (
+            <CaseStudyHomepageComparison comparison={content.homepageComparison} />
+          ) : (
+            <CaseStudyFigure image={content.hero} primary />
+          )}
 
           <div className="mx-auto mt-10 max-w-5xl sm:mt-14">
             <section className={sectionLayout} aria-labelledby="case-challenge">
@@ -133,7 +135,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   <a href={content.liveDetail.href} target="_blank" rel="noopener noreferrer" className={`mt-3 ${textLink}`}>
                     {content.liveDetail.label} <span aria-hidden="true">↗</span>
                   </a>
-                  <h3 className="mt-7 text-base font-semibold">Services and integrations</h3>
+                  <h3 className="mt-7 text-base font-semibold">Services and Integrations</h3>
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-[#C9C9C3]">
                     {content.services.map((service) => (
                       <li className="flex gap-3" key={service}><span aria-hidden="true" className="text-[#E6B8A2]">—</span>{service}</li>
@@ -156,9 +158,9 @@ export default async function CaseStudyPage({ params }: Props) {
             <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-0.5">
               {otherStudies.map(({ project: other, href }) => (
                 <li key={other.slug}>
-                  <Link href={href} className={textLink}>
+                  <StudyLink source="related" href={href} className={textLink}>
                     {other.title} <span aria-hidden="true">→</span>
-                  </Link>
+                  </StudyLink>
                 </li>
               ))}
             </ul>
@@ -166,8 +168,14 @@ export default async function CaseStudyPage({ params }: Props) {
 
           <section aria-labelledby="case-contact" className="flex flex-col items-start gap-5 border-t border-[#E6B8A2]/25 pt-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 id="case-contact" className="text-2xl font-semibold sm:text-3xl">What should your website do better?</h2>
-              <p className="mt-2 text-base leading-7 text-[#C9C9C3]">Tell me what you’re building and what it needs to accomplish.</p>
+              <h2 id="case-contact" className="text-2xl font-semibold sm:text-3xl">
+                {slug === "luxe-realty-photography" ? "Planning a redesign or migration?" : "What should your website do better?"}
+              </h2>
+              <p className="mt-2 text-base leading-7 text-[#C9C9C3]">
+                {slug === "luxe-realty-photography"
+                  ? "Choose Major Redesign / Migration and share your current site, where customers get stuck and what needs to carry over."
+                  : "Tell me what you’re building and what it needs to accomplish."}
+              </p>
             </div>
             <Link
               href="/#contact"
@@ -176,6 +184,7 @@ export default async function CaseStudyPage({ params }: Props) {
               Start a Project
             </Link>
           </section>
+          <StudyReturn bottom className={textLink} />
         </div>
       </main>
       <Footer />

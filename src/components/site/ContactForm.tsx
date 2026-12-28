@@ -6,24 +6,36 @@ import {
   FormEvent,
   KeyboardEvent,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
+import { inquiryAnalyticsHeaders } from "@/lib/studio-browser";
+import { studioEmail } from "@/lib/site-content";
 
-import { budgetOptions, inquiryLimits, isMailbox, serviceOptions, timelineOptions, validateInquiry, type InquiryField, type FieldErrors } from "@/lib/inquiry-schema";
+const subscribe = () => () => {};
+
+import { budgetOptions, inquiryLimits, introTopicLimit, isMailbox, serviceOptions, timelineOptions, validateInquiry, type InquiryField, type FieldErrors } from "@/lib/inquiry-schema";
 
 const inputClassName =
   "interactive-field mt-2 h-12 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]";
 
 const websitePrefix = "https://";
-const fallbackEmail = process.env.NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL?.trim();
+const configuredEmail = process.env.NEXT_PUBLIC_CONTACT_FALLBACK_EMAIL?.trim();
+const fallbackEmail = configuredEmail && isMailbox(configuredEmail) && !/[?%#]/.test(configuredEmail)
+  ? configuredEmail : studioEmail;
 const genericSubmitError =
   "The inquiry could not be sent. Please try again in a few minutes.";
 
 export function ContactForm() {
+  const [intro, setIntro] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitting = useRef(false);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const touched = useRef(new Set<InquiryField>());
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
@@ -31,7 +43,29 @@ export function ContactForm() {
   const [websiteValue, setWebsiteValue] = useState("");
   const [resetToken, setResetToken] = useState(0);
 
+  function selectInquiry(short: boolean) {
+    if (submitting.current || short === intro) return;
+    touched.current.clear();
+    setFieldErrors({});
+    setSubmitError(null);
+    setSubmitSuccess(null);
+    setIntro(short);
+  }
+
+  // A fragment identifies the requested form without putting any answers in the URL.
+  const followFragment = useEffectEvent(() => {
+    if (location.hash === "#intro-call") selectInquiry(true);
+    if (location.hash === "#contact") selectInquiry(false);
+  });
+
+  useEffect(() => {
+    followFragment();
+    window.addEventListener("hashchange", followFragment);
+    return () => window.removeEventListener("hashchange", followFragment);
+  }, []);
+
   function clearFieldError(field: InquiryField) {
+    setSubmitSuccess(null);
     setFieldErrors((current) => {
       if (!current[field]) {
         return current;
@@ -41,6 +75,25 @@ export function ContactForm() {
       delete next[field];
       return next;
     });
+  }
+
+  useEffect(() => {
+    if (isSubmitting || (!submitError && !submitSuccess)) return;
+    // Keep reset-induced blur out of the next validation cycle.
+    statusRef.current?.focus();
+    submitting.current = false;
+  }, [isSubmitting, submitError, submitSuccess]);
+
+  function validateText(form: HTMLFormElement, target: EventTarget, blur: boolean) {
+    if (submitting.current || !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    const field = (target.id === "website-display" ? "website" : target.name) as InquiryField;
+    if (!["name", "email", "phone", "business", "website", "message"].includes(field)) return;
+    if (blur) touched.current.add(field);
+    if (!touched.current.has(field)) return;
+    const values = Object.fromEntries(new FormData(form)) as Record<InquiryField, string>;
+    if (field === "website") values.website = getWebsiteSubmissionValue(target.value);
+    const error = validateInquiryForm(values)[field];
+    setFieldErrors(current => ({ ...current, [field]: error }));
   }
 
   function handleWebsiteChange(event: ChangeEvent<HTMLInputElement>) {
@@ -62,12 +115,16 @@ export function ContactForm() {
 
     setSubmitError(null);
     setSubmitSuccess(null);
-    setFieldErrors(nextFieldErrors);
+    Object.keys(payload).forEach(key => touched.current.add(key as InquiryField));
+    flushSync(() => setFieldErrors(nextFieldErrors));
 
     if (Object.keys(nextFieldErrors).length > 0) {
       const first = Object.keys(nextFieldErrors)[0];
-      const id = first === "website" ? "website-display" : ["service", "budget", "timeline"].includes(first) ? `${first}-trigger` : first;
-      form.querySelector<HTMLElement>(`[id="${id}"]`)?.focus();
+      const id = intro && first === "message" ? "topic" : first === "website" ? "website-display" : ["service", "budget", "timeline"].includes(first) ? `${first}-trigger` : first;
+      const invalid = form.querySelector<HTMLElement>(`[id="${id}"]`);
+      // Safari can focus the input without revealing it during a smooth page scroll.
+      invalid?.focus({ preventScroll: true });
+      invalid?.scrollIntoView({ block: "center", behavior: "instant" });
       return;
     }
 
@@ -79,6 +136,7 @@ export function ContactForm() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...inquiryAnalyticsHeaders(),
         },
         body: JSON.stringify(payload),
       });
@@ -92,29 +150,71 @@ export function ContactForm() {
       if (!result || typeof result !== "object" || !("success" in result) || result.success !== true || !("code" in result) || result.code !== "accepted") {
         throw new Error("Unconfirmed submission");
       }
-      form.reset();
-      setWebsiteValue("");
+      touched.current.clear();
+      // Only clear the submitted fields, never the inactive draft.
+      for (const field of form.querySelectorAll("input, textarea")) {
+        if (field.closest("fieldset[hidden]")) continue;
+        if (field instanceof HTMLTextAreaElement ||
+            (field instanceof HTMLInputElement && field.type !== "hidden")) field.value = "";
+      }
+      if (!intro) {
+        setWebsiteValue("");
+        setResetToken((current) => current + 1);
+      }
       setFieldErrors({});
-      setResetToken((current) => current + 1);
-      setSubmitSuccess(
-        "Inquiry accepted for sending. I’ll review the details and follow up by email or phone."
+      setSubmitSuccess(intro
+        ? "Request received. I’ll email you to arrange a time. No appointment has been booked."
+        : "Inquiry accepted for sending. I’ll review the details and follow up by email or phone."
       );
     } catch {
       setSubmitError("We could not confirm your inquiry was accepted. Please contact Treydmark directly before retrying.");
     } finally {
-      submitting.current = false;
       setIsSubmitting(false);
-      statusRef.current?.focus();
     }
   }
 
   return (
     <form
+      id="intro-call"
+      method="post"
       onSubmit={handleSubmit}
+      onBlur={event => validateText(event.currentTarget, event.target, true)}
+      onChange={event => {
+        setSubmitSuccess(null);
+        validateText(event.currentTarget, event.target, false);
+      }}
       noValidate
       aria-busy={isSubmitting}
-      className="rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
+      className="min-w-0 scroll-mt-28 rounded-lg border border-white/10 bg-[#101011] p-5 shadow-[var(--surface-shadow)] sm:p-7"
     >
+      <noscript>Please enable JavaScript to use the form or email <a href={`mailto:${fallbackEmail}`} className="break-all underline">{fallbackEmail}</a>.</noscript>
+      <fieldset disabled={!hydrated || isSubmitting} className="min-w-0">
+      <div role="group" aria-label="Inquiry Type" className="mb-5 flex flex-wrap gap-2">
+        {[false, true].map(short => (
+          <button
+            key={String(short)}
+            type="button"
+            aria-pressed={short === intro}
+            onClick={() => {
+              if (short === intro || submitting.current) return;
+              selectInquiry(short);
+              // Keep repeated CTA clicks and reloads consistent without jumping or adding history.
+              window.history.replaceState(null, "", short ? "#intro-call" : "#contact");
+            }}
+            className="min-h-11 rounded-full border border-white/30 px-3 py-3 text-sm font-medium text-[#D7D7D1] hover:border-[#E6B8A2] aria-pressed:border-[#E6B8A2] aria-pressed:bg-[#E6B8A2] aria-pressed:font-semibold aria-pressed:text-[#0B0B0C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2] max-[375px]:w-full sm:px-4"
+          >
+            {short ? "15-Minute Intro Call" : "Project Inquiry"}
+          </button>
+        ))}
+      </div>
+      {intro && (
+        <>
+          <input type="hidden" name="kind" value="introduction" />
+          <p className="mb-6 text-sm leading-6 text-[#C9C9C3]">
+            I’ll email you to find a time. This request doesn’t book a call.
+          </p>
+        </>
+      )}
       <div hidden aria-hidden="true">
         <label htmlFor="company-website">Leave this field empty</label>
         <input id="company-website" name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" maxLength={inquiryLimits.companyWebsite} />
@@ -137,6 +237,18 @@ export function ContactForm() {
           error={fieldErrors.email}
           onValueChange={clearFieldError}
         />
+      </div>
+      <fieldset hidden={!intro} disabled={!intro} className="mt-5 min-w-0">
+        <label htmlFor="topic" className="text-sm font-medium">What would you like to discuss? (optional)</label>
+        <textarea id="topic" name="message" rows={3} maxLength={introTopicLimit}
+          aria-invalid={intro && Boolean(fieldErrors.message)}
+          aria-describedby={intro && fieldErrors.message ? "topic-error" : undefined}
+          className="interactive-field mt-2 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 py-3 text-base"
+        />
+        {intro && <FieldError id="topic-error" message={fieldErrors.message} />}
+      </fieldset>
+      <fieldset disabled={intro} hidden={intro} className="min-w-0">
+      <div className="mt-6 grid gap-6 md:mt-5 md:grid-cols-2 md:gap-5">
         <Field
           label="Phone"
           name="phone"
@@ -202,7 +314,7 @@ export function ContactForm() {
             aria-invalid={Boolean(fieldErrors.message)}
             aria-describedby={fieldErrors.message ? "message-error" : undefined}
             data-invalid={fieldErrors.message ? "true" : undefined}
-            className={`interactive-field mt-2 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 py-3 text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A] ${
+            className={`interactive-field mt-2 w-full rounded-md border border-white/10 bg-[#0B0B0C] px-4 py-3 text-base md:pointer-fine:text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A] ${
               fieldErrors.message ? "border-[#F8AFAF]" : ""
             }`}
             onChange={() => clearFieldError("message")}
@@ -211,13 +323,20 @@ export function ContactForm() {
         </div>
       </div>
 
+      </fieldset>
+      <p className="mt-5 text-sm leading-6 text-[#C9C9C3]">
+        How we handle your information:{" "}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#E6B8A2] underline underline-offset-4">
+          Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </p>
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
         <button
           type="submit"
           disabled={isSubmitting}
           className="interactive-button w-full rounded-full bg-[#E6B8A2] px-6 py-4 text-sm font-semibold text-[#0B0B0C] hover:bg-[#F1C8B8] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
         >
-          {isSubmitting ? "Sending..." : "Send Inquiry"}
+          {isSubmitting ? "Sending..." : intro ? "Request a 15-Minute Call" : "Send Inquiry"}
         </button>
         <p
           ref={statusRef}
@@ -231,10 +350,14 @@ export function ContactForm() {
           {submitError || submitSuccess || ""}
         </p>
       </div>
-      {fallbackEmail && isMailbox(fallbackEmail) ? (
-        <a href={`mailto:${fallbackEmail}`} className="mt-4 inline-block text-sm text-[#E6B8A2] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]">
-          Email Treydmark directly
-        </a>
+      </fieldset>
+      {submitError || configuredEmail ? (
+        <p className="mt-3 text-sm leading-6 text-[#C9C9C3]">
+          Email Treydmark directly at{" "}
+          <a href={`mailto:${fallbackEmail}`} className="break-all text-[#E6B8A2] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E6B8A2]">
+            {fallbackEmail}
+          </a>
+        </p>
       ) : null}
     </form>
   );
@@ -249,7 +372,11 @@ function getWebsiteSubmissionValue(value: string) {
   return trimmedValue ? `${websitePrefix}${trimmedValue}` : "";
 }
 
-function validateInquiryForm(values: Record<InquiryField, string>) {
+function validateInquiryForm(values: Record<InquiryField, string> & { kind?: string }): FieldErrors {
+  if (values.kind === "introduction") {
+    const result = validateInquiry(values);
+    return result.valid ? {} : result.fieldErrors;
+  }
   const errors: FieldErrors = {};
   const trimmedWebsite = values.website.trim();
 
@@ -337,7 +464,7 @@ function Field({
   onValueChange,
 }: {
   label: string;
-  name: InquiryField;
+  name: "name" | "email" | "phone" | "business";
   placeholder: string;
   type?: string;
   required?: boolean;
@@ -354,6 +481,7 @@ function Field({
       <input
         id={name}
         name={name}
+        autoComplete={{ name: "name", email: "email", phone: "tel", business: "organization" }[name]}
         type={type}
         required={required}
         maxLength={inquiryLimits[name]}
@@ -361,7 +489,7 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         data-invalid={error ? "true" : undefined}
-        className={`${inputClassName} ${error ? "border-[#F8AFAF]" : ""}`}
+        className={`${inputClassName} max-md:text-base pointer-coarse:text-base ${error ? "border-[#F8AFAF]" : ""}`}
         onChange={() => onValueChange(name)}
       />
       <FieldError id={errorId} message={error} />
@@ -408,7 +536,7 @@ function WebsiteField({
           placeholder="yourbusiness.com"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "website-error" : undefined}
-          className="h-full w-full bg-transparent text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]"
+          className="h-full w-full bg-transparent text-base md:pointer-fine:text-sm text-[#F5F5F2] outline-none placeholder:text-[#73737A]"
         />
         <input
           type="hidden"
@@ -497,7 +625,8 @@ function CustomSelectField({
     window.addEventListener("scroll", updateListboxPosition, { capture: true, passive: true });
     window.visualViewport?.addEventListener("resize", updateListboxPosition);
     window.visualViewport?.addEventListener("scroll", updateListboxPosition);
-    window.addEventListener("mousedown", handlePointerDown);
+    // Mirrored Safari can emit a document-root press before the actual option tap.
+    document.body.addEventListener("mousedown", handlePointerDown);
     window.addEventListener("blur", handleWindowBlur);
 
     return () => {
@@ -505,7 +634,7 @@ function CustomSelectField({
       window.removeEventListener("scroll", updateListboxPosition, true);
       window.visualViewport?.removeEventListener("resize", updateListboxPosition);
       window.visualViewport?.removeEventListener("scroll", updateListboxPosition);
-      window.removeEventListener("mousedown", handlePointerDown);
+      document.body.removeEventListener("mousedown", handlePointerDown);
       window.removeEventListener("blur", handleWindowBlur);
     };
   }, [isOpen]);
@@ -589,6 +718,7 @@ function CustomSelectField({
         id={`${name}-trigger`}
         type="button"
         role="combobox"
+        aria-required={required}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}
