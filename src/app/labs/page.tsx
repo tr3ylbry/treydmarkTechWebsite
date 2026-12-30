@@ -1,7 +1,8 @@
+import Image from "next/image";
 import { requireLabs } from "@/lib/labs";
 import { ProjectCapture } from "./ProjectCapture";
 import Link from "next/link";
-import { astronauts, astronautsPath, githubProfile, house, labsPath, marketplace, resumePath } from "./content";
+import { astronauts, astronautsPath, githubProfile, house, labsMediaUrl, labsPath, marketplace, resumePath } from "./content";
 import styles from "./labs.module.css";
 import { labsMetadata } from "./metadata";
 import { browserTrivia } from "./browser-trivia";
@@ -58,20 +59,28 @@ export default function LabsPage() {
         <ProjectCapture still={house.image} overview eager />
       </section>
 
-      <section className={styles.project} aria-labelledby="marketplace-title">
+      <section id="listing-studio" className={styles.project} aria-labelledby="marketplace-title">
         <div>
           <p className={styles.kicker}>02 / Full-stack application</p>
           <h2 id="marketplace-title" tabIndex={-1} className={styles.featureTitle}>{marketplace.title}</h2>
           <p className={styles.description}>
-            A musician sells a pedal. Which ads are still up? Follow one listing across five
-            destinations, from the first draft to the last reminder.
+            Photograph gear on your phone, prepare one listing for five marketplaces on your Mac
+            and see which ads still need to come down after a sale.
           </p>
           <div className={styles.actions}>
-            <Link href={marketplace.path} prefetch={false} className={styles.buttonPrimary}>Marketplace case study</Link>
+            <Link href={marketplace.path} prefetch={false} className={styles.buttonPrimary}>{marketplace.title} case study</Link>
             <a href={marketplace.source} className={styles.textLink}>Full-stack source</a>
           </div>
         </div>
-        <ProjectCapture still={marketplace.image} overview />
+        <figure className={styles.capture}>
+          <div className={styles.studioPair}>
+            <Image src={labsMediaUrl(marketplace.screens.cover)} width={600} height={800}
+              alt="My red Nord Stage 4 keyboard on its stand." unoptimized />
+            <Image src={labsMediaUrl(marketplace.image.name)} width={marketplace.image.width}
+              height={marketplace.image.height} alt="The same Nord in a sample Reverb draft in Listing Studio." unoptimized />
+          </div>
+          <figcaption>My Nord Stage 4 · Sample Reverb draft</figcaption>
+        </figure>
       </section>
 
       <section className={styles.project} aria-labelledby="featured-title">

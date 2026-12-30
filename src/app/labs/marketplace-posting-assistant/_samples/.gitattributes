@@ -1,0 +1,3 @@
+# The document route verifies these exact bytes on every platform.
+slides.pdf binary
+demo.html -text

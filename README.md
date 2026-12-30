@@ -7,7 +7,7 @@ Treydmark Tech is a Tucson web design and software studio operated by Treydmark 
 ## Where to start
 
 - **Client work.** The [Luxe Realty Photography redesign](https://www.treydmarktech.com/projects/luxe-realty-photography) shows how visitors in two markets find the right booking path. This repository contains the study, not the client's website.
-- **Independent work.** The [Marketplace Posting Assistant study](https://www.treydmarktech.com/labs/marketplace-posting-assistant) follows one listing from draft to sale. Labs serves the story and screenshots. The [full-stack application](https://github.com/tr3ylbry/MarketplacePostingApp) runs locally in its own repository.
+- **Independent work.** The [Listing Studio case study](https://www.treydmarktech.com/labs/marketplace-posting-assistant) follows a listing from phone photos to a sale. Labs serves the story, screenshots, self-contained demo and slides. The [full-stack application](https://github.com/tr3ylbry/MarketplacePostingApp) runs locally in its own repository.
 - **Inquiry handling.** Follow a [project brief or introduction request](src/components/site/ContactForm.tsx) through the [route](src/app/api/inquiry/route.ts) and [handler](src/lib/inquiry/handler.ts). The [inquiry guide](docs/contact-hardening.md) explains why a flagged pitch can still be delivered and why an ambiguous result is not retried automatically.
 - **Measurement.** [Browser consent](src/lib/studio-browser.ts) and [server-side lead reporting](src/lib/inquiry/measurement.ts) are separate from sending an inquiry. See the [boundary tests](tests/unit/measurement-boundaries.test.ts) and [privacy policy](https://www.treydmarktech.com/privacy).
 
