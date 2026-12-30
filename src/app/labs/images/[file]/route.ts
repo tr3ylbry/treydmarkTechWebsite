@@ -8,7 +8,9 @@ import { browserTrivia } from "../../browser-trivia";
 const images: string[] = [
   ...[house.image, house.study, astronauts.image, browserTrivia.capture]
     .flatMap(({ name, mobile }) => [name, mobile]),
+  "demo-inventory.png", // Preserve the original shared screenshot URL.
   marketplace.image.name, marketplace.progress.name, marketplace.sold.name,
+  ...Object.values(marketplace.screens),
 ];
 
 export const dynamic = "force-static";

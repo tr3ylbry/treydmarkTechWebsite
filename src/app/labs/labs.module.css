@@ -260,6 +260,21 @@
   block-size: auto;
 }
 
+/* Keep the original landscape illustration's footprint in the four-project grid. */
+.studioPair {
+  display: grid;
+  grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+  grid-template-rows: minmax(0, 1fr);
+  aspect-ratio: 1140 / 664;
+  align-items: center;
+  background: #102039;
+}
+
+.studioPair > img:first-child {
+  block-size: 100%;
+  object-fit: cover;
+}
+
 .capture figcaption {
   padding: 9px 13px;
   border-top: 1px solid var(--labs-line);

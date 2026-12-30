@@ -6,6 +6,21 @@
   background: white;
 }
 
+.inventory {
+  display: grid;
+  grid-template-columns: minmax(0, 100fr) minmax(0, 27fr);
+  gap: 12px;
+  align-items: center;
+  background: #102039;
+}
+.study .inventory:focus-visible { outline-offset: -4px; outline: 3px solid #1746aa; }
+.inventory img:last-child { border-left: 1px solid var(--labs-line); }
+@media (max-width: 600px) {
+  .inventory { display: block; }
+  .inventory img:first-child { display: none; }
+  .inventory img:last-child { max-width: 295px; margin-inline: auto; border: 0; }
+}
+
 .comparison {
   display: grid;
   gap: 32px;
@@ -52,4 +67,30 @@
   .study h1 {
     font-size: 2.25rem;
   }
+}
+
+.study :is(h2, a):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+.study .process, .compare {
+  display: grid;
+  gap: clamp(18px, 3vw, 36px);
+  margin-block: 24px;
+}
+.study .process h3 { font-weight: 640; font-size: 1.25rem; }
+.process figure { margin-top: 16px; }
+.transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+  align-items: center;
+  gap: 12px;
+}
+.transfer img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.compare a { display: block; aspect-ratio: 332 / 595; overflow: hidden; }
+.compare a:focus-visible { outline-offset: -4px; outline-color: #1746aa; }
+.compare > :last-child { grid-column: 1 / -1; max-width: 260px; justify-self: center; }
+.study section > nav, .study section > p + div { margin-block-start: 20px; }
+@media (min-width: 760px) {
+  .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compare { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare > :last-child { grid-column: auto; max-width: none; justify-self: stretch; }
 }

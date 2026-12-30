@@ -5,21 +5,34 @@ export const resumePath = "/documents/HLB3_Resume.pdf";
 export const githubProfile = "https://github.com/tr3ylbry";
 
 const marketplaceRepo = `${githubProfile}/MarketplacePostingApp`;
-const marketplaceRevision = "25f8431f13a558dac8e9c665b95f571a4742ec37";
+const marketplaceRevision = "01ac25c0ad2eb9a7d4030a8c178a70a089150dd3";
 const marketplaceFiles = `${marketplaceRepo}/blob/${marketplaceRevision}`;
+const marketplacePath = `${labsPath}/marketplace-posting-assistant`;
 
 export const marketplace = {
-  title: "Marketplace Posting Assistant",
-  path: `${labsPath}/marketplace-posting-assistant`,
+  title: "Listing Studio",
+  path: marketplacePath,
+  demo: `${marketplacePath}/files/demo.html`,
+  slides: `${marketplacePath}/files/slides.pdf`,
   source: `${marketplaceRepo}/tree/${marketplaceRevision}`,
   walkthrough: `${marketplaceFiles}/docs/demo/README.md`,
   architecture: `${marketplaceFiles}/docs/architecture.md`,
   notesTest: `${marketplaceFiles}/src/infrastructure/repositories/inventory.integration.test.ts#L184-L212`,
   recovery: `${marketplaceFiles}/docs/reverb-drafts.md`,
   image: {
-    name: "demo-inventory.png", width: 1140, height: 664,
-    alt: "Three items selected for OfferUp. The $85 Midnight chorus pedal is a draft with five destinations.",
-    caption: "Sample inventory · OfferUp",
+    name: "studio-nord-desktop.png", width: 1380, height: 990,
+    alt: "My Nord Stage 4, studio headphones and a pedal in the desktop inventory.",
+    caption: "My Nord Stage 4 · Sample inventory",
+  },
+  screens: {
+    cover: "studio-nord-cover.png",
+    mobile: "studio-nord-mobile.png",
+    phone: "studio-phone-ready.png",
+    inbox: "studio-inbox.png",
+    editor: "studio-review.png",
+    before: "studio-first-25-results-before.png",
+    after: "studio-first-25-results-after.png",
+    conflict: "studio-conflict.png",
   },
   progress: {
     name: "demo-progress.png", width: 1140, height: 841,
