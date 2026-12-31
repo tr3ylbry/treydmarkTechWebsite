@@ -45,7 +45,7 @@ test("production loader waits for permission; withdrawal deletes only GA cookies
   expect(scripts).toEqual([]);
   await change.press("Enter");
   await expect(decline).toBeFocused();
-  await page.getByRole("button", { name: "Allow analytics" }).press("Enter");
+  await page.getByRole("button", { name: "Allow", exact: true }).press("Enter");
   await expect.poll(() => scripts).toEqual(["https://www.googletagmanager.com/gtag/js?id=" + measurementId]);
   const queue = await page.evaluate(() =>
     (window as Window & {dataLayer?: IArguments[]}).dataLayer?.map(item => Array.from(item))
@@ -99,7 +99,7 @@ for (const path of ["/services/website-redesign", "/services/inquiry-and-booking
     await page.getByRole("button", { name: /Change preference/ }).click();
     expect(scripts).toEqual([]);
     expect(await commands(page)).toBe("[]");
-    await page.getByRole("button", { name: "Allow analytics" }).click();
+    await page.getByRole("button", { name: "Allow", exact: true }).click();
     await expect.poll(() => scripts.length).toBe(1);
     const destination = path.endsWith("redesign") ? "#contact" : "#intro-call";
     await actions.locator('a[href="/' + destination + '"]').click();
@@ -142,7 +142,7 @@ test("the policy stays outside measurement even after opt-in", async ({ page, ba
   await page.goto(studioOrigin);
   const inquiryLink = page.locator('form a[href="/privacy"]');
   await expect(inquiryLink).toHaveAttribute("target", "_blank");
-  await page.getByRole("button", { name: "Allow analytics" }).click();
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
   await expect.poll(() => scripts.length).toBe(1);
   await page.locator('footer a[href="/privacy"]').click();
   await expect(page).toHaveURL(studioOrigin + "/privacy");
@@ -156,7 +156,7 @@ test("the policy stays outside measurement even after opt-in", async ({ page, ba
 test("a failed withdrawal write cannot leave a readable opt-in", async ({ page, baseURL }) => {
   await offline(page, baseURL!);
   await page.goto(studioOrigin);
-  await page.getByRole("button", { name: "Allow analytics" }).click();
+  await page.getByRole("button", { name: "Allow", exact: true }).click();
   await page.getByRole("button", { name: /Change preference/ }).click();
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("Quota"); }; });
   await page.getByRole("button", { name: "Decline" }).click();
@@ -171,6 +171,7 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
   await page.goto(studioOrigin);
   const bar = page.getByRole("complementary", { name: "Analytics cookies" });
   await expect(bar).toBeVisible();
+  await expect(bar.locator("p").first()).toHaveText("Allow analytics cookies? Privacy details");
   for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,768],[1440,960]]) {
     await page.setViewportSize({width,height});
     await expect.poll(() => page.evaluate(() => {
@@ -195,7 +196,7 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
     await expect(decline).toBeFocused();
     await expect(decline).toBeInViewport();
     await page.keyboard.press("Tab");
-    const allow = page.getByRole("button", { name: "Allow analytics" });
+    const allow = page.getByRole("button", { name: "Allow", exact: true });
     await expect(allow).toBeFocused();
     await expect(allow).toBeInViewport();
     await page.keyboard.press("Shift+Tab");
@@ -204,6 +205,7 @@ test("narrow screens preserve both hero actions, keyboard access and disclosure 
   await page.setViewportSize({width: 375, height: 600});
   await page.goto(studioOrigin + "/projects/luxe-realty-photography");
   await expect(bar).toBeVisible();
+  await expect(bar.locator("p").first()).toHaveText("Allow analytics cookies? Privacy details");
   await expect.poll(() => page.evaluate(() =>
     document.querySelector('main article a[target="_blank"]')!.getBoundingClientRect().bottom <=
     document.querySelector('.studio-notice')!.getBoundingClientRect().top)).toBe(true);

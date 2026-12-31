@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             </section>
             <section id="analytics" className="scroll-mt-28 space-y-4">
               <h2 className="text-2xl font-semibold leading-tight text-[#F5F5F2]">Analytics and your choices</h2>
-              <p>If you select <strong>Allow analytics</strong>, we use Google Analytics on selected marketing pages to see how people find us, which projects they explore and whether they take steps toward contacting us. Google processes browser and session identifiers, general device and location information, referring sites, pages viewed and clicks on pricing and contact links.</p>
+              <p>If you select <strong>Allow</strong>, we use Google Analytics on selected marketing pages to see how people find us, which projects they explore and whether they take steps toward contacting us. Google processes browser and session identifiers, general device and location information, referring sites, pages viewed and clicks on pricing and contact links.</p>
               <p>When possible, we connect a visit to an inquiry that our email provider accepted for sending and our spam checks did not flag. We use the choice in effect when you submit. We do not send your form answers to Google Analytics. We have turned off granular location and device collection and advertising personalization in this Analytics property.</p>
               <p>Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a> or learn about <a href="https://tools.google.com/dlpage/gaoptout">Google&apos;s Analytics opt-out tool</a>.</p>
             </section>

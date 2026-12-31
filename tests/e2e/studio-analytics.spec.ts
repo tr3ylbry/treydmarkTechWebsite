@@ -51,7 +51,7 @@ test.describe("offline consent fixture", () => {
     const manage = page.getByRole("button", { name: /Change preference/ });
     await manage.click();
     expect(await events(page)).toEqual([]);
-    await notice.getByRole("button", { name: "Allow analytics" }).click();
+    await notice.getByRole("button", { name: "Allow", exact: true }).click();
     await expect.poll(async () => (await events(page)).length).toBe(1);
     await page.locator('a[href="#intro-call"]').click();
     await page.locator('main a[href="/projects"]').first().click();

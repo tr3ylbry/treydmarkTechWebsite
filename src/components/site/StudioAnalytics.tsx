@@ -104,12 +104,12 @@ export function StudioAnalytics({ paths, fixture }: { paths: string[]; fixture: 
       className={`studio-notice ${dock ? "sticky bottom-0" : "static"} z-40 border-t border-white/15 bg-[#101011] px-5 py-3 text-sm text-zinc-200`}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
         <p className="min-w-0 flex-[1_1_30rem]">
-          May we use Google Analytics cookies to see which pages lead to inquiries?
+          Allow analytics cookies?
           {" "}<button type="button" onClick={() => details.current?.showModal()} className="text-[#E6B8A2] underline underline-offset-4">Privacy details</button>
         </p>
         <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
           <button ref={decline} type="button" className="min-h-11 rounded-full border border-white/40 px-3 hover:border-[#E6B8A2]" onClick={() => choose("no")}>Decline</button>
-          <button type="button" className="min-h-11 rounded-full border border-white/40 px-3 hover:border-[#E6B8A2]" onClick={() => choose("yes")}>Allow analytics</button>
+          <button type="button" className="min-h-11 rounded-full border border-white/40 px-3 hover:border-[#E6B8A2]" onClick={() => choose("yes")}>Allow</button>
         </div>
       </div>
       <dialog ref={details} aria-labelledby="analytics-info" className="m-auto w-[92%] max-w-lg space-y-4 rounded-lg border border-white/20 bg-[#101011] p-6 leading-6 text-zinc-200 backdrop:bg-black/75">
