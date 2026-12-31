@@ -23,7 +23,7 @@ test('only consenting inquiries attach a valid tag session, without changing for
     bodies.push(route.request().postDataJSON());
     await route.fulfill({ json: { success: true, code: 'accepted' } });
   });
-  await page.getByRole('button', { name: 'Allow analytics' }).click();
+  await page.getByRole('button', { name: 'Allow', exact: true }).click();
   for (let i = 0; i < 2; i++) {
     if (i) {
       await page.getByRole('button', { name: /Change preference/ }).click();
